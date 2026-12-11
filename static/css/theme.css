@@ -183,6 +183,7 @@ em.accent { color: var(--stone); font-style: normal; }
 .kpi:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0, 0, 0, .06); }
 
 @media (prefers-reduced-motion: reduce) {
+  .rise, .hero h1 .line > span, .navbar, .reveal { animation: none !important; opacity: 1 !important; transform: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
 }
 
