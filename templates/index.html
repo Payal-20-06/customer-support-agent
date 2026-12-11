@@ -40,21 +40,21 @@
   <section id="view-home" class="view">
     <div class="row hero align-items-center g-4 g-lg-5 py-lg-4">
       <div class="col-lg-5">
-        <p class="eyebrow">GenAI Customer Support</p>
-        <h1><em class="accent">Every order tracked,</em><br>every customer answered.</h1>
-        <p class="text-stone my-4 col-lg-10">An order-aware AI agent that tracks parcels, answers with your store policies and hands off to a human the moment it matters.</p>
-        <form class="hero-search d-flex flex-wrap flex-sm-nowrap gap-2" id="hero-form">
+        <p class="eyebrow rise">GenAI Customer Support</p>
+        <h1><span class="line"><span><em class="accent">Every order tracked,</em></span></span><span class="line"><span>every customer answered.</span></span></h1>
+        <p class="text-stone my-4 col-lg-10 rise" style="--d:350ms">An order-aware AI agent that tracks parcels, answers with your store policies and hands off to a human the moment it matters.</p>
+        <form class="rise hero-search d-flex flex-wrap flex-sm-nowrap gap-2" id="hero-form" style="--d:480ms">
           <label class="hero-field hero-order"><i class="bi bi-box-seam" aria-hidden="true"></i><input id="hero-order" placeholder="Order ID" aria-label="Order ID"></label>
           <label class="hero-field flex-grow-1"><i class="bi bi-chat-left-text" aria-hidden="true"></i><input id="hero-question" placeholder="Ask about returns, delivery…" aria-label="Your question"></label>
           <button class="btn btn-ink px-3" aria-label="Go"><i class="bi bi-chevron-right"></i></button>
         </form>
-        <div class="d-flex flex-wrap gap-2 mt-4">
+        <div class="d-flex flex-wrap gap-2 mt-4 rise" style="--d:600ms">
           <a class="btn btn-ink px-4 py-2" href="#customer" data-view="customer">Open customer chat</a>
           <a class="btn btn-ghost px-4 py-2" href="#tracking" data-view="tracking">Track an order</a>
         </div>
       </div>
       <div class="col-lg-7">
-        <div class="hero-map reveal" aria-hidden="true">
+        <div class="hero-map rise" style="--d:250ms" aria-hidden="true">
           <svg viewBox="0 0 640 460" preserveAspectRatio="xMaxYMid slice">
             <g class="streets"><path d="M-20 80 L660 20M-20 190 L660 130M-20 300 L660 240M-20 410 L660 350M90 -20 L140 480M230 -20 L280 480M370 -20 L420 480M510 -20 L560 480"/></g>
             <g class="streets minor"><path d="M-20 135 L660 75M-20 245 L660 185M-20 355 L660 295M160 -20 L210 480M300 -20 L350 480M440 -20 L490 480M-20 470 L640 -20"/></g>
@@ -71,7 +71,7 @@
     </div>
 
     <div class="row g-4 align-items-center py-5">
-      <div class="col-lg-3">
+      <div class="col-lg-3 reveal">
         <p class="eyebrow">Behind every answer</p>
         <h2 class="h1">Commerce,<br>understood end&nbsp;to&nbsp;end.</h2>
         <a class="small text-uppercase text-stone link-underline link-underline-opacity-0 ls-wide" href="#customer" data-view="customer">Talk to the agent <i class="bi bi-arrow-right"></i></a>
@@ -92,12 +92,12 @@
       <div class="col-lg-3 p-4 p-lg-5 d-flex align-items-center"><ul class="dash-list mb-0"><li>Guardrails first</li><li>Policy-grounded answers</li><li>Humans when it matters</li><li>Measured, every call</li></ul></div>
     </div>
 
-    <p class="eyebrow mt-5">Workspaces</p>
+    <p class="eyebrow mt-5 reveal">Workspaces</p>
     <div class="row g-4">
-      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="customer"><i class="bi bi-chat-square-text"></i><h3 class="h5 mt-3">Customer Interface</h3><p class="text-stone small mb-0">Streaming chat with live order context and one-click human escalation.</p></div></div>
-      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="admin"><i class="bi bi-kanban"></i><h3 class="h5 mt-3">Admin Dashboard</h3><p class="text-stone small mb-0">KPIs, ticket queue and transcript takeover for human specialists.</p></div></div>
-      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="telemetry"><i class="bi bi-activity"></i><h3 class="h5 mt-3">Agent Telemetry</h3><p class="text-stone small mb-0">Audit routing decisions, tool calls, tokens, latency and confidence.</p></div></div>
-      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="tracking"><i class="bi bi-geo-alt"></i><h3 class="h5 mt-3">Order Tracking</h3><p class="text-stone small mb-0">Milestone timeline with a live courier map, distance and ETA.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="customer"><span class="feature-arrow" aria-hidden="true">&#8599;</span><i class="bi bi-chat-square-text"></i><h3 class="h5 mt-3">Customer Interface</h3><p class="text-stone small mb-0">Streaming chat with live order context and one-click human escalation.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="admin"><span class="feature-arrow" aria-hidden="true">&#8599;</span><i class="bi bi-kanban"></i><h3 class="h5 mt-3">Admin Dashboard</h3><p class="text-stone small mb-0">KPIs, ticket queue and transcript takeover for human specialists.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="telemetry"><span class="feature-arrow" aria-hidden="true">&#8599;</span><i class="bi bi-activity"></i><h3 class="h5 mt-3">Agent Telemetry</h3><p class="text-stone small mb-0">Audit routing decisions, tool calls, tokens, latency and confidence.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="tracking"><span class="feature-arrow" aria-hidden="true">&#8599;</span><i class="bi bi-geo-alt"></i><h3 class="h5 mt-3">Order Tracking</h3><p class="text-stone small mb-0">Milestone timeline with a live courier map, distance and ETA.</p></div></div>
     </div>
   </section>
 
