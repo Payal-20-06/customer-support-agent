@@ -26,3 +26,15 @@ Serve `index.html` with `render(request, 'index.html')` and add `static/` to `ST
 | `GET /api/telemetry/logs/?session_id=` | `[{timestamp, session_id, routing_decision, tool_calls[], token_count, latency_ms, status, confidence, error?}]` |
 
 Map tiles: CARTO Positron requires a CARTO Basemaps key; by default OSM tiles are shown in monochrome warm-gray. Set `API_CONFIG.MAP_TILES` to switch.
+
+## Admin dashboard (Supportly AI)
+
+`templates/dashboard.html` is a standalone admin dashboard (route it at e.g. `/dashboard/`):
+
+- `static/css/dashboard.css` — dark navy sidebar, indigo/violet accent, responsive layout
+- `static/js/dashboard_data.js` — **mock data** (`DASHBOARD_DATA`); swap for API calls when the backend is ready
+- `static/js/dashboard.js` — section navigation (hash-based), Chart.js charts, reusable conversations table with search/filters, live inbox, CSV export
+
+```python
+path('dashboard/', TemplateView.as_view(template_name='dashboard.html')),
+```

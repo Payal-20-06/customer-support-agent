@@ -1,0 +1,205 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supportly AI · Admin</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%236366F1%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+</head>
+<body class="dash">
+<aside class="sidebar" id="sidebar">
+  <a class="sb-brand" href="#overview" data-section="overview"><span class="sb-logo"><i class="bi bi-stars"></i></span>Supportly AI</a>
+  <nav class="sb-nav" aria-label="Dashboard">
+    <p class="sb-label">Workspace</p>
+    <a href="#overview" data-section="overview"><i class="bi bi-grid-1x2"></i>Overview</a>
+    <a href="#conversations" data-section="conversations"><i class="bi bi-chat-left-text"></i>Conversations</a>
+    <a href="#inbox" data-section="inbox"><i class="bi bi-inbox"></i>Live Inbox<span class="sb-count" id="sb-inbox-count"></span></a>
+    <a href="#orders" data-section="orders"><i class="bi bi-box-seam"></i>Orders</a>
+    <a href="#products" data-section="products"><i class="bi bi-bag"></i>Products</a>
+    <p class="sb-label">Intelligence</p>
+    <a href="#knowledge" data-section="knowledge"><i class="bi bi-journal-text"></i>Knowledge Base</a>
+    <a href="#agent" data-section="agent"><i class="bi bi-cpu"></i>AI Agent</a>
+    <a href="#analytics" data-section="analytics"><i class="bi bi-bar-chart-line"></i>Analytics</a>
+    <a href="#settings" data-section="settings"><i class="bi bi-gear"></i>Settings</a>
+  </nav>
+  <div class="sb-profile">
+    <span class="avatar avatar-indigo">AD</span>
+    <div class="flex-grow-1 min-w-0"><div class="fw-semibold small text-white text-truncate">Admin</div><div class="sb-sub text-truncate">admin@supportly.ai</div></div>
+    <a href="#settings" data-section="settings" class="sb-icon" aria-label="Settings"><i class="bi bi-three-dots-vertical"></i></a>
+  </div>
+</aside>
+<div class="sb-backdrop" id="sb-backdrop"></div>
+
+<div class="main">
+  <header class="topbar">
+    <button class="btn btn-icon d-lg-none" id="sb-toggle" aria-label="Open navigation"><i class="bi bi-list"></i></button>
+    <nav aria-label="breadcrumb" class="d-none d-md-block"><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a href="#overview" data-section="overview">Supportly AI</a></li><li class="breadcrumb-item active" id="crumb">Overview</li></ol></nav>
+    <form class="top-search ms-md-4" id="global-search" role="search"><i class="bi bi-search"></i><input type="search" placeholder="Search conversations, customers…" aria-label="Search conversations"><kbd>/</kbd></form>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <button class="agent-status d-none d-sm-inline-flex" id="agent-status" type="button" title="Toggle AI agent"><span class="dot"></span><span class="label">AI Agent Online</span></button>
+      <div class="dropdown">
+        <button class="btn btn-icon position-relative" data-bs-toggle="dropdown" aria-label="Notifications"><i class="bi bi-bell"></i><span class="notif-dot" id="notif-dot"></span></button>
+        <div class="dropdown-menu dropdown-menu-end notif-menu p-0">
+          <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom"><strong class="small">Notifications</strong><button class="btn btn-link btn-sm p-0" id="notif-read">Mark all read</button></div>
+          <div id="notif-list"></div>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="btn btn-profile" data-bs-toggle="dropdown" aria-label="Admin menu"><span class="avatar avatar-indigo avatar-sm">AD</span><i class="bi bi-chevron-down small d-none d-sm-inline"></i></button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><h6 class="dropdown-header">admin@supportly.ai</h6></li>
+          <li><a class="dropdown-item" href="#settings" data-section="settings"><i class="bi bi-person me-2"></i>Profile</a></li>
+          <li><a class="dropdown-item" href="#settings" data-section="settings"><i class="bi bi-gear me-2"></i>Settings</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="/"><i class="bi bi-box-arrow-right me-2"></i>Log out</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- Overview -->
+    <section class="dash-section" id="sec-overview">
+      <div class="page-head">
+        <div><h1 id="greeting">Good morning, Admin 👋</h1><p>Here's what's happening with your customer support today.</p></div>
+        <div class="d-flex gap-2 flex-wrap">
+          <select class="form-select range-select" id="range" aria-label="Date range">
+            <option value="today">Today</option><option value="7d" selected>Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option>
+          </select>
+          <button class="btn btn-accent" id="export"><i class="bi bi-download me-2"></i>Export Report</button>
+        </div>
+      </div>
+      <div class="row g-3 mb-3" id="stats"></div>
+      <div class="row g-3 mb-3">
+        <div class="col-xl-8"><div class="card-x h-100"><div class="card-x-head"><div><h2>Conversation Volume</h2><p>Incoming conversations over time</p></div><div class="legend"><span><i style="background:#6366F1"></i>This period</span><span><i style="background:#CBD5E1"></i>Previous</span></div></div><div class="chart-box"><canvas id="ch-volume"></canvas></div></div></div>
+        <div class="col-xl-4"><div class="card-x h-100"><div class="card-x-head"><div><h2>Resolution Rate</h2><p>Resolved without a human</p></div></div><div class="gauge"><canvas id="ch-rate"></canvas><div class="gauge-label"><strong id="rate-value">—</strong><span>AI resolution</span></div></div><div class="row text-center g-0 mt-2" id="rate-split"></div></div></div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-xl-8"><div class="card-x h-100"><div class="card-x-head"><div><h2>AI vs Human Resolution</h2><p>Resolved conversations by handler</p></div><div class="legend"><span><i style="background:#6366F1"></i>AI Agent</span><span><i style="background:#F59E0B"></i>Human</span></div></div><div class="chart-box"><canvas id="ch-split"></canvas></div></div></div>
+        <div class="col-xl-4"><div class="card-x h-100"><div class="card-x-head"><div><h2>Quick Actions</h2><p>Jump to common tasks</p></div></div>
+          <div class="quick-grid">
+            <button class="quick" data-section="conversations"><i class="bi bi-chat-left-text"></i>View Conversations</button>
+            <button class="quick" data-section="knowledge"><i class="bi bi-journal-text"></i>Manage Knowledge Base</button>
+            <button class="quick" data-section="agent"><i class="bi bi-sliders"></i>Configure AI Agent</button>
+            <button class="quick" data-section="inbox" data-filter="Escalated"><i class="bi bi-exclamation-octagon"></i>Review Escalations</button>
+          </div></div></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-xl-8"><div class="card-x h-100"><div class="card-x-head flex-wrap gap-2"><div><h2>Recent Conversations</h2><p>Latest customer conversations across channels</p></div><a href="#conversations" data-section="conversations" class="btn btn-sm btn-soft">View all</a></div><div data-conv-table="recent"></div></div></div>
+        <div class="col-xl-4"><div class="card-x h-100"><div class="card-x-head"><div><h2>Recent Activity</h2><p>Live events from the agent</p></div></div><ul class="activity" id="activity"></ul></div></div>
+      </div>
+    </section>
+
+    <!-- Conversations -->
+    <section class="dash-section" id="sec-conversations">
+      <div class="page-head"><div><h1>Conversations</h1><p>Every conversation handled by the AI agent and your team.</p></div></div>
+      <div class="card-x"><div data-conv-table="all"></div></div>
+    </section>
+
+    <!-- Live Inbox -->
+    <section class="dash-section" id="sec-inbox">
+      <div class="page-head"><div><h1>Live Inbox</h1><p>Open and escalated conversations waiting on your team.</p></div></div>
+      <div class="card-x p-0 inbox">
+        <div class="inbox-list"><div class="inbox-tabs" id="inbox-tabs"><button class="active" data-f="all">All</button><button data-f="Escalated">Escalated</button><button data-f="Open">Open</button><button data-f="Pending">Pending</button></div><div id="inbox-items"></div></div>
+        <div class="inbox-thread"><div id="thread"></div></div>
+      </div>
+    </section>
+
+    <!-- Orders -->
+    <section class="dash-section" id="sec-orders">
+      <div class="page-head"><div><h1>Orders</h1><p>Orders customers asked the agent about.</p></div></div>
+      <div class="card-x"><div class="table-responsive"><table class="table table-x align-middle mb-0"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Carrier</th><th>ETA</th><th>Status</th></tr></thead><tbody id="orders-body"></tbody></table></div></div>
+    </section>
+
+    <!-- Products -->
+    <section class="dash-section" id="sec-products">
+      <div class="page-head"><div><h1>Products</h1><p>Catalog items the agent can answer questions about.</p></div></div>
+      <div class="row g-3" id="products-grid"></div>
+    </section>
+
+    <!-- Knowledge Base -->
+    <section class="dash-section" id="sec-knowledge">
+      <div class="page-head"><div><h1>Knowledge Base</h1><p>Policies and articles used to ground AI answers.</p></div><button class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#kb-modal"><i class="bi bi-plus-lg me-2"></i>New article</button></div>
+      <div class="card-x"><div class="toolbar mb-3"><div class="input-icon"><i class="bi bi-search"></i><input class="form-control" id="kb-search" placeholder="Search articles…" aria-label="Search articles"></div></div><div class="list-group list-group-flush" id="kb-list"></div></div>
+    </section>
+
+    <!-- AI Agent -->
+    <section class="dash-section" id="sec-agent">
+      <div class="page-head"><div><h1>AI Agent</h1><p>Control how the agent answers and when it escalates.</p></div></div>
+      <form class="row g-3" id="agent-form">
+        <div class="col-lg-7"><div class="card-x h-100"><h2 class="mb-3">Behaviour</h2>
+          <label class="form-label small fw-medium" for="agent-tone">Response tone</label>
+          <select class="form-select mb-3" id="agent-tone"><option>Friendly</option><option>Professional</option><option>Concise</option></select>
+          <label class="form-label small fw-medium d-flex justify-content-between" for="agent-threshold">Escalation confidence threshold <span id="threshold-val">70%</span></label>
+          <input type="range" class="form-range mb-3" id="agent-threshold" min="40" max="95" value="70">
+          <label class="form-label small fw-medium" for="agent-greeting">Greeting message</label>
+          <textarea class="form-control" id="agent-greeting" rows="3">Hi! I'm Supportly, your AI assistant. How can I help with your order today?</textarea>
+        </div></div>
+        <div class="col-lg-5"><div class="card-x h-100"><h2 class="mb-3">Guardrails &amp; tools</h2>
+          <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="g1" checked><label class="form-check-label" for="g1">Block refunds above policy limit</label></div>
+          <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="g2" checked><label class="form-check-label" for="g2">Auto-escalate angry customers</label></div>
+          <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="g3" checked><label class="form-check-label" for="g3">Order lookup tool</label></div>
+          <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="g4" checked><label class="form-check-label" for="g4">Store policy search</label></div>
+          <div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" id="g5"><label class="form-check-label" for="g5">Proactive delivery updates</label></div>
+          <button class="btn btn-accent w-100" type="submit">Save configuration</button>
+        </div></div>
+      </form>
+    </section>
+
+    <!-- Analytics -->
+    <section class="dash-section" id="sec-analytics">
+      <div class="page-head"><div><h1>Analytics</h1><p>Quality and volume trends for the last 30 days.</p></div></div>
+      <div class="row g-3">
+        <div class="col-xl-8"><div class="card-x h-100"><div class="card-x-head"><div><h2>Customer Satisfaction</h2><p>Average CSAT score per week</p></div></div><div class="chart-box"><canvas id="ch-csat"></canvas></div></div></div>
+        <div class="col-xl-4"><div class="card-x h-100"><div class="card-x-head"><div><h2>Top Categories</h2><p>Share of conversations</p></div></div><div class="chart-box"><canvas id="ch-cats"></canvas></div></div></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="dash-section" id="sec-settings">
+      <div class="page-head"><div><h1>Settings</h1><p>Manage your profile and notification preferences.</p></div></div>
+      <form class="card-x" id="settings-form" style="max-width:720px">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label small fw-medium" for="set-name">Full name</label><input class="form-control" id="set-name" value="Admin"></div>
+          <div class="col-md-6"><label class="form-label small fw-medium" for="set-email">Email</label><input class="form-control" id="set-email" type="email" value="admin@supportly.ai"></div>
+          <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="set-n1" checked><label class="form-check-label" for="set-n1">Email me when a conversation is escalated</label></div></div>
+          <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="set-n2"><label class="form-check-label" for="set-n2">Daily summary report</label></div></div>
+          <div class="col-12"><button class="btn btn-accent" type="submit">Save changes</button></div>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<!-- Conversation detail -->
+<div class="offcanvas offcanvas-end conv-drawer" tabindex="-1" id="conv-drawer" aria-labelledby="conv-title">
+  <div class="offcanvas-header border-bottom"><div><h5 class="offcanvas-title mb-0" id="conv-title"></h5><small class="text-muted" id="conv-sub"></small></div><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button></div>
+  <div class="offcanvas-body d-flex flex-column"><div id="conv-meta" class="mb-3"></div><div class="messages flex-grow-1" id="conv-messages"></div></div>
+  <div class="p-3 border-top d-flex gap-2"><button class="btn btn-soft flex-grow-1" data-act="resolve">Mark resolved</button><button class="btn btn-accent flex-grow-1" data-act="open-inbox">Open in inbox</button></div>
+</div>
+
+<!-- New article -->
+<div class="modal fade" id="kb-modal" tabindex="-1" aria-labelledby="kb-modal-title">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="kb-form">
+    <div class="modal-header"><h5 class="modal-title" id="kb-modal-title">New article</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <label class="form-label small fw-medium" for="kb-title">Title</label><input class="form-control mb-3" id="kb-title" required>
+      <label class="form-label small fw-medium" for="kb-cat">Category</label><select class="form-select" id="kb-cat"><option>Returns</option><option>Shipping</option><option>Billing</option><option>Product</option></select>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button><button class="btn btn-accent">Publish</button></div>
+  </form></div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div class="toast align-items-center text-bg-dark border-0" id="toast" role="status"><div class="d-flex"><div class="toast-body" id="toast-body"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard_data.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+</body>
+</html>
