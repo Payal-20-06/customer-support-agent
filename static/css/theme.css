@@ -1,6 +1,6 @@
 :root {
   --canvas: #FFFFFF; --linen: #F3F3F2; --card: #FFFFFF; --line: #E6E6E4;
-  --ink: #0A0A0A; --stone: #8C8C89;
+  --ink: #0A0A0A; --stone: #6B6B68;
   --sage: #3E6B57; --sage-soft: #EAF1ED; --terra: #A64B3C; --terra-soft: #F5EAE7;
   --serif: 'Inter', system-ui, sans-serif; --sans: 'Inter', system-ui, sans-serif;
   --hair: 1px solid var(--line);
@@ -136,3 +136,4 @@ em.accent { color: var(--stone); font-style: normal; }
 .courier .ring { position: absolute; inset: 0; border-radius: 50%; background: var(--ink); animation: pulse-radar 1.8s ease-out infinite; }
 @keyframes pulse-radar { 0% { transform: scale(.6); opacity: .6; } 100% { transform: scale(3.4); opacity: 0; } }
 .dest-pin { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 2px solid #fff; }
+.hero h1 em.accent, h2 em.accent { color: #8C8C89; }
