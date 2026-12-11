@@ -167,7 +167,7 @@
           <i class="bi bi-${eligible ? 'check-circle' : 'x-circle'}"></i> ${eligible ? 'Eligible for return' : 'Not eligible for return'}
           ${o.return_window || o.return_deadline ? `<br><small>Window: ${esc(o.return_window || fmtTime(o.return_deadline))}</small>` : ''}
           ${o.return_reason ? `<br><small>${esc(o.return_reason)}</small>` : ''}</div>
-        <button class="btn btn-outline-terra btn-sm w-100" data-track="${esc(o.order_id || o.id || id)}"><i class="bi bi-geo-alt"></i> View live map</button>`;
+        <button class="btn btn-ghost btn-sm w-100" data-track="${esc(o.order_id || o.id || id)}"><i class="bi bi-geo-alt"></i> View live map</button>`;
     } catch (err) { box.innerHTML = empty('exclamation-circle', `Order ${id} could not be loaded (${err.message}).`); }
   }
   $('#order-form').addEventListener('submit', (e) => { e.preventDefault(); const v = $('#order-input').value.trim(); v && loadOrder(v); });
@@ -228,7 +228,7 @@
         }).join('') : empty('chat', 'No messages in this transcript.')}</div>
         <form class="p-3 border-top hairline d-flex gap-2" id="reply-form">
           <input class="form-control" id="reply-input" placeholder="Take over with a reply…" required>
-          <button class="btn btn-terra px-3">Send</button></form>`;
+          <button class="btn btn-ink px-3">Send</button></form>`;
       const pane = $('#inspector-msgs'); pane.scrollTop = pane.scrollHeight;
       $('#reply-form').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -304,8 +304,8 @@
       const courier = pt(t.courier || t.current_location);
       const dest = pt(t.destination) || route[route.length - 1];
       if (route.length > 1) {
-        L.polyline(route, { color: '#DEDAD2', weight: 6 }).addTo(layer);
-        L.polyline(route, { color: '#C86D51', weight: 3, className: 'route-flow' }).addTo(layer);
+        L.polyline(route, { color: '#E6E6E4', weight: 6 }).addTo(layer);
+        L.polyline(route, { color: '#0A0A0A', weight: 3, className: 'route-flow' }).addTo(layer);
       }
       if (dest) L.marker(dest, { icon: L.divIcon({ className: '', html: '<div class="dest-pin"></div>', iconSize: [12, 12] }) }).addTo(layer);
       if (courier) L.marker(courier, { icon: L.divIcon({ className: '', html: '<div class="courier"><span class="ring"></span><span class="core"></span></div>', iconSize: [18, 18] }) }).addTo(layer);

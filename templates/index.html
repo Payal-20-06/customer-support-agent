@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Linea Support Intelligence</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%23C86D51%27/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%230A0A0A%27/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
@@ -29,7 +29,7 @@
         <a class="btn btn-sm btn-link text-stone text-decoration-none" href="#auth" data-view="auth" id="nav-login">Log in</a>
         <div class="dropdown d-none" id="nav-user"><button class="btn btn-sm btn-link text-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> <span id="nav-user-name"></span></button>
           <ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" id="btn-logout">Log out</button></li></ul></div>
-        <a class="btn btn-outline-terra" href="#customer" data-view="customer">Start a chat</a>
+        <a class="btn btn-ink btn-sm px-3" href="#customer" data-view="customer">Start a chat</a>
       </div>
     </div>
   </div>
@@ -41,16 +41,16 @@
     <div class="row hero align-items-center g-4 g-lg-5 py-lg-4">
       <div class="col-lg-5">
         <p class="eyebrow">GenAI Customer Support</p>
-        <h1>Every order.<br>Answered with<br><em class="accent">Purpose.</em></h1>
+        <h1><em class="accent">Every order tracked,</em><br>every customer answered.</h1>
         <p class="text-stone my-4 col-lg-10">An order-aware AI agent that tracks parcels, answers with your store policies and hands off to a human the moment it matters.</p>
-        <form class="hero-search d-flex flex-wrap gap-2" id="hero-form">
-          <label class="hero-field"><i class="bi bi-box-seam" aria-hidden="true"></i><input id="hero-order" placeholder="Order ID" aria-label="Order ID"></label>
+        <form class="hero-search d-flex flex-wrap flex-sm-nowrap gap-2" id="hero-form">
+          <label class="hero-field hero-order"><i class="bi bi-box-seam" aria-hidden="true"></i><input id="hero-order" placeholder="Order ID" aria-label="Order ID"></label>
           <label class="hero-field flex-grow-1"><i class="bi bi-chat-left-text" aria-hidden="true"></i><input id="hero-question" placeholder="Ask about returns, delivery…" aria-label="Your question"></label>
           <button class="btn btn-ink px-3" aria-label="Go"><i class="bi bi-chevron-right"></i></button>
         </form>
         <div class="d-flex flex-wrap gap-2 mt-4">
           <a class="btn btn-ink px-4 py-2" href="#customer" data-view="customer">Open customer chat</a>
-          <a class="btn btn-outline-terra px-4 py-2" href="#tracking" data-view="tracking">Track an order</a>
+          <a class="btn btn-ghost px-4 py-2" href="#tracking" data-view="tracking">Track an order</a>
         </div>
       </div>
       <div class="col-lg-7">
@@ -105,7 +105,7 @@
   <section id="view-auth" class="view">
     <div class="row g-0 surface overflow-hidden auth-wrap">
       <div class="col-lg-6 auth-photo d-none d-lg-block" style="background-image:url('{% static 'img/warehouse.jpg' %}')">
-        <div class="auth-quote"><p class="eyebrow text-white-50">Linea Support</p><h2 class="text-white">Thoughtful support,<br><em>crafted with care.</em></h2></div>
+        <div class="auth-quote"><p class="eyebrow text-white-50">Linea Support</p><h2 class="text-white">Thoughtful support,<br><span class="text-white-50">crafted with care.</span></h2></div>
       </div>
       <div class="col-lg-6 p-4 p-lg-5 d-flex flex-column justify-content-center">
         <ul class="nav auth-tabs mb-4" role="tablist">
@@ -129,7 +129,7 @@
             <div class="col-sm-6"><label class="form-label small" for="signup-password_confirm">Confirm password</label><input id="signup-password_confirm" class="form-control" name="password_confirm" type="password" autocomplete="new-password" required minlength="8"></div>
           </div>
           <div class="auth-error small mb-3 d-none"></div>
-          <button class="btn btn-terra w-100 py-2">Create account</button>
+          <button class="btn btn-ink w-100 py-2">Create account</button>
         </form>
       </div>
     </div>
@@ -142,7 +142,7 @@
         <div class="surface d-flex flex-column">
           <div class="d-flex justify-content-between align-items-center p-3 border-bottom hairline">
             <div><h2 class="h5 mb-0">Support conversation</h2><small class="text-stone" id="chat-session">New session</small></div>
-            <button class="btn btn-outline-terra btn-sm" id="btn-escalate"><i class="bi bi-person-raised-hand"></i> Request Human Specialist</button>
+            <button class="btn btn-ghost btn-sm" id="btn-escalate"><i class="bi bi-person-raised-hand"></i> Request Human Specialist</button>
           </div>
           <div class="chat-window" id="chat-window" aria-live="polite">
             <div class="empty" id="chat-empty"><i class="bi bi-chat-dots"></i>Ask about an order, a return or a store policy.<br>Mention an order ID to load its details.</div>
@@ -177,7 +177,7 @@
           <button class="list-group-item" data-status="AI_HANDLED">AI handled</button>
           <button class="list-group-item" data-status="RESOLVED">Resolved</button>
         </div>
-        <button class="btn btn-sm btn-outline-terra w-100 mt-3" id="btn-admin-refresh"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+        <button class="btn btn-sm btn-ghost w-100 mt-3" id="btn-admin-refresh"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
       </aside>
       <div class="col-lg-10">
         <div class="row g-3 mb-4" id="kpis">
