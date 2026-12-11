@@ -1,0 +1,250 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linea Support Intelligence</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%23C86D51%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="{% static 'css/theme.css' %}" rel="stylesheet">
+</head>
+<body>
+{% csrf_token %}
+<nav class="navbar navbar-expand-lg sticky-top py-3">
+  <div class="container-xl">
+    <a class="navbar-brand brand" href="#home" data-view="home">LINEA<small>SUPPORT INTELLIGENCE</small></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-lg-3">
+        <li class="nav-item"><a class="nav-link" href="#home" data-view="home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#customer" data-view="customer">Customer</a></li>
+        <li class="nav-item"><a class="nav-link" href="#admin" data-view="admin">Admin</a></li>
+        <li class="nav-item"><a class="nav-link" href="#telemetry" data-view="telemetry">Telemetry</a></li>
+        <li class="nav-item"><a class="nav-link" href="#tracking" data-view="tracking">Tracking</a></li>
+      </ul>
+      <div class="d-flex gap-2 ms-lg-4 mt-2 mt-lg-0 align-items-center">
+        <a class="btn btn-sm btn-link text-stone text-decoration-none" href="#auth" data-view="auth" id="nav-login">Log in</a>
+        <div class="dropdown d-none" id="nav-user"><button class="btn btn-sm btn-link text-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> <span id="nav-user-name"></span></button>
+          <ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" id="btn-logout">Log out</button></li></ul></div>
+        <a class="btn btn-outline-terra" href="#customer" data-view="customer">Start a chat</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container-xl py-4">
+  <!-- 1. Landing -->
+  <section id="view-home" class="view">
+    <div class="row hero align-items-center g-4 g-lg-5 py-lg-4">
+      <div class="col-lg-5">
+        <p class="eyebrow">GenAI Customer Support</p>
+        <h1>Every order.<br>Answered with<br><em class="accent">Purpose.</em></h1>
+        <p class="text-stone my-4 col-lg-10">An order-aware AI agent that tracks parcels, answers with your store policies and hands off to a human the moment it matters.</p>
+        <form class="hero-search d-flex flex-wrap gap-2" id="hero-form">
+          <label class="hero-field"><i class="bi bi-box-seam"></i><input id="hero-order" placeholder="Order ID"></label>
+          <label class="hero-field flex-grow-1"><i class="bi bi-chat-left-text"></i><input id="hero-question" placeholder="Ask about returns, delivery…"></label>
+          <button class="btn btn-ink px-3" aria-label="Go"><i class="bi bi-chevron-right"></i></button>
+        </form>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-ink px-4 py-2" href="#customer" data-view="customer">Open customer chat</a>
+          <a class="btn btn-outline-terra px-4 py-2" href="#tracking" data-view="tracking">Track an order</a>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="hero-map reveal" aria-hidden="true">
+          <svg viewBox="0 0 640 460" preserveAspectRatio="xMaxYMid slice">
+            <g class="streets"><path d="M-20 80 L660 20M-20 190 L660 130M-20 300 L660 240M-20 410 L660 350M90 -20 L140 480M230 -20 L280 480M370 -20 L420 480M510 -20 L560 480"/></g>
+            <g class="streets minor"><path d="M-20 135 L660 75M-20 245 L660 185M-20 355 L660 295M160 -20 L210 480M300 -20 L350 480M440 -20 L490 480M-20 470 L640 -20"/></g>
+            <path class="route-glow" d="M262 420 L250 300 L392 252 L520 190 L545 120"/>
+            <path class="route-line route-flow" d="M262 420 L250 300 L392 252 L520 190 L545 120"/>
+            <path class="route-dots" d="M545 120 L600 112"/>
+            <circle class="dest-halo" cx="545" cy="120" r="16"/><circle class="dest-core" cx="545" cy="120" r="6"/>
+            <g transform="translate(430 86)"><rect class="tag-box" width="92" height="22" rx="4"/><text class="tag-text" x="46" y="15" text-anchor="middle">DESTINATION</text></g>
+            <circle class="radar" cx="262" cy="420" r="10"/><circle class="radar-core" cx="262" cy="420" r="8"/>
+          </svg>
+          <div class="surface hero-card px-3 py-2"><small class="eyebrow">Live order tracking</small><div class="small text-stone">Courier position, route and ETA stream into every conversation.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-center py-5">
+      <div class="col-lg-3">
+        <p class="eyebrow">Behind every answer</p>
+        <h2 class="h1">Commerce,<br>understood end&nbsp;to&nbsp;end.</h2>
+        <a class="small text-uppercase text-stone link-underline link-underline-opacity-0 ls-wide" href="#customer" data-view="customer">Talk to the agent <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="col-lg-9"><div class="row g-3">
+        <div class="col-6 col-md-3 reveal"><figure class="photo"><img src="{% static 'img/catalog.jpg' %}" alt="Clothing rack" loading="lazy"><figcaption>Catalog RAG<small>Products &amp; sizing</small></figcaption></figure></div>
+        <div class="col-6 col-md-3 reveal"><figure class="photo"><img src="{% static 'img/packed.jpg' %}" alt="Packed parcels" loading="lazy"><figcaption>Order intelligence<small>Status &amp; returns</small></figcaption></figure></div>
+        <div class="col-6 col-md-3 reveal"><figure class="photo"><img src="{% static 'img/transit.jpg' %}" alt="Courier unloading a van" loading="lazy"><figcaption>Last-mile tracking<small>Live courier map</small></figcaption></figure></div>
+        <div class="col-6 col-md-3 reveal"><figure class="photo"><img src="{% static 'img/handoff.jpg' %}" alt="Support specialist with customer" loading="lazy"><figcaption>Human handoff<small>Specialist takeover</small></figcaption></figure></div>
+      </div></div>
+    </div>
+
+    <div class="philosophy row g-0 align-items-stretch my-4 reveal">
+      <div class="col-lg-4"><img src="{% static 'img/interior.jpg' %}" alt="Calm minimal interior" loading="lazy"></div>
+      <div class="col-lg-5 p-4 p-lg-5"><p class="eyebrow">Our philosophy</p>
+        <h2>We believe support should be <em class="accent">accurate</em> and <em class="accent">personal.</em></h2>
+        <p class="text-stone small mt-3 mb-0">Every reply is grounded in real order data and store policy, screened by guardrails, and escalated to a person when confidence drops.</p></div>
+      <div class="col-lg-3 p-4 p-lg-5 d-flex align-items-center"><ul class="dash-list mb-0"><li>Guardrails first</li><li>Policy-grounded answers</li><li>Humans when it matters</li><li>Measured, every call</li></ul></div>
+    </div>
+
+    <p class="eyebrow mt-5">Workspaces</p>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="customer"><i class="bi bi-chat-square-text"></i><h3 class="h5 mt-3">Customer Interface</h3><p class="text-stone small mb-0">Streaming chat with live order context and one-click human escalation.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="admin"><i class="bi bi-kanban"></i><h3 class="h5 mt-3">Admin Dashboard</h3><p class="text-stone small mb-0">KPIs, ticket queue and transcript takeover for human specialists.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="telemetry"><i class="bi bi-activity"></i><h3 class="h5 mt-3">Agent Telemetry</h3><p class="text-stone small mb-0">Audit routing decisions, tool calls, tokens, latency and confidence.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="tracking"><i class="bi bi-geo-alt"></i><h3 class="h5 mt-3">Order Tracking</h3><p class="text-stone small mb-0">Milestone timeline with a live courier map, distance and ETA.</p></div></div>
+    </div>
+  </section>
+
+  <!-- Auth -->
+  <section id="view-auth" class="view">
+    <div class="row g-0 surface overflow-hidden auth-wrap">
+      <div class="col-lg-6 auth-photo d-none d-lg-block" style="background-image:url('{% static 'img/warehouse.jpg' %}')">
+        <div class="auth-quote"><p class="eyebrow text-white-50">Linea Support</p><h2 class="text-white">Thoughtful support,<br><em>crafted with care.</em></h2></div>
+      </div>
+      <div class="col-lg-6 p-4 p-lg-5 d-flex flex-column justify-content-center">
+        <ul class="nav auth-tabs mb-4" role="tablist">
+          <li class="nav-item"><button class="nav-link active" data-auth-tab="login" type="button">Log in</button></li>
+          <li class="nav-item"><button class="nav-link" data-auth-tab="signup" type="button">Sign up</button></li>
+        </ul>
+        <form id="login-form" class="auth-form" novalidate>
+          <h2 class="mb-1">Welcome back</h2><p class="text-stone small mb-4">Sign in to manage orders and conversations.</p>
+          <label class="form-label small">Email</label><input class="form-control mb-3" name="email" type="email" autocomplete="email" required>
+          <label class="form-label small">Password</label><input class="form-control mb-3" name="password" type="password" autocomplete="current-password" required minlength="8">
+          <div class="form-check mb-4"><input class="form-check-input" type="checkbox" name="remember" id="remember"><label class="form-check-label small" for="remember">Keep me signed in</label></div>
+          <div class="auth-error small mb-3 d-none"></div>
+          <button class="btn btn-ink w-100 py-2">Log in</button>
+        </form>
+        <form id="signup-form" class="auth-form d-none" novalidate>
+          <h2 class="mb-1">Create an account</h2><p class="text-stone small mb-4">Track orders and talk to support in one place.</p>
+          <label class="form-label small">Full name</label><input class="form-control mb-3" name="full_name" autocomplete="name" required>
+          <label class="form-label small">Email</label><input class="form-control mb-3" name="email" type="email" autocomplete="email" required>
+          <div class="row g-2 mb-4">
+            <div class="col-sm-6"><label class="form-label small">Password</label><input class="form-control" name="password" type="password" autocomplete="new-password" required minlength="8"></div>
+            <div class="col-sm-6"><label class="form-label small">Confirm password</label><input class="form-control" name="password_confirm" type="password" autocomplete="new-password" required minlength="8"></div>
+          </div>
+          <div class="auth-error small mb-3 d-none"></div>
+          <button class="btn btn-terra w-100 py-2">Create account</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Customer -->
+  <section id="view-customer" class="view">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="surface d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center p-3 border-bottom hairline">
+            <div><h2 class="h5 mb-0">Support conversation</h2><small class="text-stone" id="chat-session">New session</small></div>
+            <button class="btn btn-outline-terra btn-sm" id="btn-escalate"><i class="bi bi-person-raised-hand"></i> Request Human Specialist</button>
+          </div>
+          <div class="chat-window" id="chat-window" aria-live="polite">
+            <div class="empty" id="chat-empty"><i class="bi bi-chat-dots"></i>Ask about an order, a return or a store policy.<br>Mention an order ID to load its details.</div>
+          </div>
+          <form class="p-3 border-top hairline d-flex gap-2" id="chat-form">
+            <input class="form-control" id="chat-input" placeholder="Type your message…" autocomplete="off" required>
+            <button class="btn btn-ink px-4" id="chat-send"><i class="bi bi-send"></i></button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="surface p-3">
+          <p class="eyebrow mb-2">Order context</p>
+          <form class="d-flex gap-2 mb-3" id="order-form">
+            <input class="form-control form-control-sm" id="order-input" placeholder="Order ID">
+            <button class="btn btn-ink btn-sm">Load</button>
+          </form>
+          <div id="order-drawer"><div class="empty"><i class="bi bi-box-seam"></i>No order selected.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Admin -->
+  <section id="view-admin" class="view">
+    <div class="row g-4">
+      <aside class="col-lg-2 ops-sidebar">
+        <p class="eyebrow">Operations</p>
+        <div class="list-group" id="ticket-filters">
+          <button class="list-group-item active" data-status="">All tickets</button>
+          <button class="list-group-item" data-status="ESCALATED">Escalated</button>
+          <button class="list-group-item" data-status="AI_HANDLED">AI handled</button>
+          <button class="list-group-item" data-status="RESOLVED">Resolved</button>
+        </div>
+        <button class="btn btn-sm btn-outline-terra w-100 mt-3" id="btn-admin-refresh"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      </aside>
+      <div class="col-lg-10">
+        <div class="row g-3 mb-4" id="kpis">
+          <div class="col-6 col-xl-3"><div class="surface kpi p-3"><small class="text-stone">Active Chats</small><div class="value" data-kpi="active_chats">—</div></div></div>
+          <div class="col-6 col-xl-3"><div class="surface kpi p-3"><small class="text-stone">Escalation Queue</small><div class="value" data-kpi="escalation_queue">—</div></div></div>
+          <div class="col-6 col-xl-3"><div class="surface kpi p-3"><small class="text-stone">Avg Resolution Time</small><div class="value" data-kpi="avg_resolution_time">—</div></div></div>
+          <div class="col-6 col-xl-3"><div class="surface kpi p-3"><small class="text-stone">CSAT</small><div class="value" data-kpi="csat">—</div></div></div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-5"><div class="surface"><div class="p-3 border-bottom hairline"><h2 class="h6 mb-0">Ticket queue</h2></div>
+            <div class="scroll-pane" id="ticket-list"></div></div></div>
+          <div class="col-md-7"><div class="surface d-flex flex-column h-100" id="inspector">
+            <div class="empty my-auto"><i class="bi bi-file-text"></i>Select a ticket to inspect its transcript.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Telemetry -->
+  <section id="view-telemetry" class="view">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+      <div><p class="eyebrow mb-1">Agent monitoring</p><h2 class="mb-0">Telemetry audit log</h2></div>
+      <div class="d-flex gap-2 align-items-center">
+        <input class="form-control form-control-sm" id="tele-search" placeholder="Filter by session ID">
+        <div class="form-check form-switch text-nowrap mb-0"><input class="form-check-input" type="checkbox" id="tele-auto"><label class="form-check-label small" for="tele-auto">Auto-refresh</label></div>
+        <button class="btn btn-sm btn-ink" id="btn-tele-refresh"><i class="bi bi-arrow-clockwise"></i></button>
+      </div>
+    </div>
+    <div class="surface table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Timestamp</th><th>Session</th><th>Routing</th><th>Tool calls</th><th class="text-end">Tokens</th><th class="text-end">Latency</th><th>Status</th></tr></thead>
+        <tbody id="tele-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. Tracking -->
+  <section id="view-tracking" class="view">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <p class="eyebrow mb-1">Order tracking</p><h2>Where is my order?</h2>
+        <form class="d-flex gap-2 my-3" id="track-form">
+          <input class="form-control" id="track-input" placeholder="Enter order ID" required>
+          <button class="btn btn-ink px-4">Track</button>
+        </form>
+        <div class="surface p-4" id="track-panel"><div class="empty"><i class="bi bi-truck"></i>Enter an order ID to view its journey.</div></div>
+      </div>
+      <div class="col-lg-7">
+        <div class="map-wrap">
+          <div id="map"></div>
+          <div class="map-overlay" id="map-overlay"><span class="text-stone small">No active route</span></div>
+          <div class="surface map-card px-3 py-2 d-flex gap-4 d-none" id="map-card">
+            <div><div class="label">Distance</div><b data-t="distance">—</b></div>
+            <div><div class="label">ETA</div><b data-t="eta">—</b></div>
+            <div><div class="label">Carrier</div><b data-t="carrier">—</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div class="toast align-items-center border-0" id="toast" role="alert"><div class="d-flex"><div class="toast-body" id="toast-body"></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/api_client.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>
