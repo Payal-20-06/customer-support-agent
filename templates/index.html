@@ -40,7 +40,7 @@
   <section id="view-home" class="view">
     <div class="row hero align-items-center g-4 g-lg-5 py-lg-4">
       <div class="col-lg-5">
-        <p class="eyebrow rise">GenAI Customer Support</p>
+        <p class="eyebrow rise"><span class="live-dot"></span>GenAI Customer Support</p>
         <h1><span class="line"><span><em class="accent">Every order tracked,</em></span></span><span class="line"><span>every customer answered.</span></span></h1>
         <p class="text-stone my-4 col-lg-10 rise" style="--d:350ms">An order-aware AI agent that tracks parcels, answers with your store policies and hands off to a human the moment it matters.</p>
         <form class="rise hero-search d-flex flex-wrap flex-sm-nowrap gap-2" id="hero-form" style="--d:480ms">
@@ -107,11 +107,57 @@
 
     <p class="eyebrow mt-5 reveal">Workspaces</p>
     <div class="row g-4">
-      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="customer"><span class="feature-arrow" aria-hidden="true">&#8599;</span><i class="bi bi-chat-square-text"></i><h3 class="h5 mt-3">Customer Interface</h3><p class="text-stone small mb-0">Streaming chat with live order context and one-click human escalation.</p></div></div>
-      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="admin"><span class="feature-arrow" aria-hidden="true">&#8599;</span><i class="bi bi-kanban"></i><h3 class="h5 mt-3">Admin Dashboard</h3><p class="text-stone small mb-0">KPIs, ticket queue and transcript takeover for human specialists.</p></div></div>
-      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="telemetry"><span class="feature-arrow" aria-hidden="true">&#8599;</span><i class="bi bi-activity"></i><h3 class="h5 mt-3">Agent Telemetry</h3><p class="text-stone small mb-0">Audit routing decisions, tool calls, tokens, latency and confidence.</p></div></div>
-      <div class="col-md-6 col-lg-3"><div class="surface feature p-4 reveal" data-view="tracking"><span class="feature-arrow" aria-hidden="true">&#8599;</span><i class="bi bi-geo-alt"></i><h3 class="h5 mt-3">Order Tracking</h3><p class="text-stone small mb-0">Milestone timeline with a live courier map, distance and ETA.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature feature-blue p-4 reveal" data-view="customer"><span class="feature-arrow" aria-hidden="true">&#8599;</span><span class="chip"><i class="bi bi-chat-square-text"></i></span><h3 class="h5 mt-3">Customer Interface</h3><p class="text-stone small mb-0">Streaming chat with live order context and one-click human escalation.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature feature-green p-4 reveal" data-view="admin"><span class="feature-arrow" aria-hidden="true">&#8599;</span><span class="chip"><i class="bi bi-kanban"></i></span><h3 class="h5 mt-3">Admin Dashboard</h3><p class="text-stone small mb-0">KPIs, ticket queue and transcript takeover for human specialists.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature feature-amber p-4 reveal" data-view="telemetry"><span class="feature-arrow" aria-hidden="true">&#8599;</span><span class="chip"><i class="bi bi-activity"></i></span><h3 class="h5 mt-3">Agent Telemetry</h3><p class="text-stone small mb-0">Audit routing decisions, tool calls, tokens, latency and confidence.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="surface feature feature-pink p-4 reveal" data-view="tracking"><span class="feature-arrow" aria-hidden="true">&#8599;</span><span class="chip"><i class="bi bi-geo-alt"></i></span><h3 class="h5 mt-3">Order Tracking</h3><p class="text-stone small mb-0">Milestone timeline with a live courier map, distance and ETA.</p></div></div>
     </div>
+
+    <div class="row g-4 g-lg-5 faq-section">
+      <div class="col-lg-4 reveal">
+        <p class="eyebrow">Q&amp;A</p>
+        <h2 class="h1"><em class="accent">Questions,</em><br>answered.</h2>
+        <div class="faq-help mt-4 p-4">
+          <i class="bi bi-chat-heart fs-4"></i>
+          <h3 class="h6 mt-2 mb-1">Still have a question?</h3>
+          <p class="small mb-3">Our agent replies instantly and hands off to a specialist when needed.</p>
+          <a class="btn btn-ink btn-sm px-3" href="#customer" data-view="customer">Ask the agent</a>
+        </div>
+      </div>
+      <div class="col-lg-8 reveal">
+        <div class="accordion faq" id="faq">
+          <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-0" aria-expanded="false" aria-controls="faq-0">What can the AI agent answer?</button></h3>
+            <div id="faq-0" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Order status, delivery dates, returns and refunds, sizing and product questions. Every answer is grounded in your live order database and store policies.</div></div></div>
+          <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-1" aria-expanded="false" aria-controls="faq-1">How does it know where my order is?</button></h3>
+            <div id="faq-1" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Enter your order ID in the chat or on the tracking page. The agent queries the order service and shows the courier route, ETA and delivery milestones in real time.</div></div></div>
+          <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-2" aria-expanded="false" aria-controls="faq-2">When does a human take over?</button></h3>
+            <div id="faq-2" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">When guardrails flag a sensitive request, confidence drops, or you press “Request Human Specialist”, the conversation is escalated with the trigger reason to a support specialist.</div></div></div>
+          <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-3" aria-expanded="false" aria-controls="faq-3">Can I return or exchange an item?</button></h3>
+            <div id="faq-3" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Ask the agent with your order ID. It checks the return window and item eligibility against store policy and tells you the next steps.</div></div></div>
+          <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-4" aria-expanded="false" aria-controls="faq-4">Is my data secure?</button></h3>
+            <div id="faq-4" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Requests use your signed-in session with CSRF protection, and the agent only reads the order data needed to answer your question.</div></div></div>
+          <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-5" aria-expanded="false" aria-controls="faq-5">How do support teams monitor the agent?</button></h3>
+            <div id="faq-5" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">The telemetry view logs every routing decision, tool call, token count, latency and confidence score, so teams can audit each conversation.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-band reveal mt-5 p-4 p-lg-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7"><h2 class="display-6 mb-2">Support that knows every order.</h2><p class="mb-0 opacity-75">Start a conversation or track a parcel in seconds.</p></div>
+        <div class="col-lg-5 d-flex flex-wrap gap-2 justify-content-lg-end">
+          <a class="btn btn-light px-4 py-2" href="#customer" data-view="customer">Start a chat</a>
+          <a class="btn btn-outline-light px-4 py-2" href="#tracking" data-view="tracking">Track an order</a>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer d-flex flex-wrap justify-content-between align-items-center gap-3 py-4 mt-5">
+      <span class="brand fs-6">linea</span>
+      <nav class="d-flex flex-wrap gap-3 small">
+        <a href="#customer" data-view="customer">Customer</a><a href="#admin" data-view="admin">Admin</a><a href="#telemetry" data-view="telemetry">Telemetry</a><a href="#tracking" data-view="tracking">Tracking</a><a href="#auth" data-view="auth">Log in</a>
+      </nav>
+    </footer>
   </section>
 
   <!-- Auth -->
