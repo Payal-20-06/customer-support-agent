@@ -213,13 +213,13 @@ em.accent { color: var(--stone); font-style: normal; }
 .faq-help { background: var(--blue-soft); border-radius: 14px; } .faq-help i { color: var(--blue); }
 .faq .accordion-item { border: 0; border-bottom: var(--hair); background: transparent; }
 .faq .accordion-button { background: transparent; box-shadow: none; padding: 1.25rem 0; font-size: 1.05rem; font-weight: 400; color: var(--ink); letter-spacing: -.01em; }
-.faq .accordion-button:not(.collapsed) { color: var(--accent); }
+.faq .accordion-button:not(.collapsed) { color: #C2410C; }
 .faq .accordion-button::after { background-image: none; content: '+'; font-size: 1.5rem; line-height: 1; width: auto; height: auto; transform: none; transition: transform .3s; }
 .faq .accordion-button:not(.collapsed)::after { transform: rotate(45deg); }
 .faq .accordion-body { padding: 0 0 1.25rem; color: var(--stone); font-size: .9rem; max-width: 60ch; }
 
 /* CTA + footer */
-.cta-band { border-radius: 18px; color: #fff; background: linear-gradient(120deg, #FF5B2E 0%, #D6336C 50%, #6C4BFF 100%); background-size: 200% 200%; animation: hue 12s ease infinite; }
+.cta-band { border-radius: 18px; color: #fff; background: linear-gradient(120deg, #C43A12 0%, #B4234F 50%, #5B3BE0 100%); background-size: 200% 200%; animation: hue 12s ease infinite; }
 .cta-band h2 { font-weight: 300; letter-spacing: -.03em; }
 .cta-band .btn-light { color: var(--ink); }
 @keyframes hue { 50% { background-position: 100% 50%; } }
