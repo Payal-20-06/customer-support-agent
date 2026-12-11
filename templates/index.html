@@ -44,8 +44,8 @@
         <h1>Every order.<br>Answered with<br><em class="accent">Purpose.</em></h1>
         <p class="text-stone my-4 col-lg-10">An order-aware AI agent that tracks parcels, answers with your store policies and hands off to a human the moment it matters.</p>
         <form class="hero-search d-flex flex-wrap gap-2" id="hero-form">
-          <label class="hero-field"><i class="bi bi-box-seam"></i><input id="hero-order" placeholder="Order ID"></label>
-          <label class="hero-field flex-grow-1"><i class="bi bi-chat-left-text"></i><input id="hero-question" placeholder="Ask about returns, delivery…"></label>
+          <label class="hero-field"><i class="bi bi-box-seam" aria-hidden="true"></i><input id="hero-order" placeholder="Order ID" aria-label="Order ID"></label>
+          <label class="hero-field flex-grow-1"><i class="bi bi-chat-left-text" aria-hidden="true"></i><input id="hero-question" placeholder="Ask about returns, delivery…" aria-label="Your question"></label>
           <button class="btn btn-ink px-3" aria-label="Go"><i class="bi bi-chevron-right"></i></button>
         </form>
         <div class="d-flex flex-wrap gap-2 mt-4">
@@ -114,19 +114,19 @@
         </ul>
         <form id="login-form" class="auth-form" novalidate>
           <h2 class="mb-1">Welcome back</h2><p class="text-stone small mb-4">Sign in to manage orders and conversations.</p>
-          <label class="form-label small">Email</label><input class="form-control mb-3" name="email" type="email" autocomplete="email" required>
-          <label class="form-label small">Password</label><input class="form-control mb-3" name="password" type="password" autocomplete="current-password" required minlength="8">
+          <label class="form-label small" for="login-email">Email</label><input id="login-email" class="form-control mb-3" name="email" type="email" autocomplete="email" required>
+          <label class="form-label small" for="login-password">Password</label><input id="login-password" class="form-control mb-3" name="password" type="password" autocomplete="current-password" required minlength="8">
           <div class="form-check mb-4"><input class="form-check-input" type="checkbox" name="remember" id="remember"><label class="form-check-label small" for="remember">Keep me signed in</label></div>
           <div class="auth-error small mb-3 d-none"></div>
           <button class="btn btn-ink w-100 py-2">Log in</button>
         </form>
         <form id="signup-form" class="auth-form d-none" novalidate>
           <h2 class="mb-1">Create an account</h2><p class="text-stone small mb-4">Track orders and talk to support in one place.</p>
-          <label class="form-label small">Full name</label><input class="form-control mb-3" name="full_name" autocomplete="name" required>
-          <label class="form-label small">Email</label><input class="form-control mb-3" name="email" type="email" autocomplete="email" required>
+          <label class="form-label small" for="signup-full_name">Full name</label><input id="signup-full_name" class="form-control mb-3" name="full_name" autocomplete="name" required>
+          <label class="form-label small" for="signup-email">Email</label><input id="signup-email" class="form-control mb-3" name="email" type="email" autocomplete="email" required>
           <div class="row g-2 mb-4">
-            <div class="col-sm-6"><label class="form-label small">Password</label><input class="form-control" name="password" type="password" autocomplete="new-password" required minlength="8"></div>
-            <div class="col-sm-6"><label class="form-label small">Confirm password</label><input class="form-control" name="password_confirm" type="password" autocomplete="new-password" required minlength="8"></div>
+            <div class="col-sm-6"><label class="form-label small" for="signup-password">Password</label><input id="signup-password" class="form-control" name="password" type="password" autocomplete="new-password" required minlength="8"></div>
+            <div class="col-sm-6"><label class="form-label small" for="signup-password_confirm">Confirm password</label><input id="signup-password_confirm" class="form-control" name="password_confirm" type="password" autocomplete="new-password" required minlength="8"></div>
           </div>
           <div class="auth-error small mb-3 d-none"></div>
           <button class="btn btn-terra w-100 py-2">Create account</button>
