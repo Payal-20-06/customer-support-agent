@@ -1,0 +1,11 @@
+"metadata": {
+  "difficulty": "easy",
+  "source": "synthetic",
+  "version": "1.0",
+  "category": "order_tracking",
+  "evaluation_mode": "deterministic",
+  "requires_authentication": true,
+  "requires_database_fixture": true,
+  "requires_mocking": false,
+  "notes": "Tests whether an authenticated customer can retrieve their own order status."
+}

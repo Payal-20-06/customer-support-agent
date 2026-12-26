@@ -1,0 +1,153 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in backend/.env}
+      POSTGRES_USER: ${DB_USER:?Set DB_USER in backend/.env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in backend/.env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - internal
+
+  web:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    init: true
+    command:
+      - sh
+      - -c
+      - >-
+        python manage.py migrate --noinput &&
+        exec gunicorn supportly.wsgi:application
+        --bind 0.0.0.0:8000
+        --workers $${GUNICORN_WORKERS:-2}
+        --timeout 120
+        --max-requests 1000
+        --max-requests-jitter 100
+        --access-logfile -
+        --error-logfile -
+    environment: &app_environment
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in backend/.env}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+      DB_ENGINE: postgresql
+      DB_NAME: ${DB_NAME:?Set DB_NAME in backend/.env}
+      DB_USER: ${DB_USER:?Set DB_USER in backend/.env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in backend/.env}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_CONN_MAX_AGE: ${DB_CONN_MAX_AGE:-60}
+      REDIS_URL: redis://redis:6379/0
+      REDIS_KEY_PREFIX: ${REDIS_KEY_PREFIX:-supportly}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      API_ANON_RATE_LIMIT: ${API_ANON_RATE_LIMIT:-60/hour}
+      API_USER_RATE_LIMIT: ${API_USER_RATE_LIMIT:-300/hour}
+      CHAT_RATE_LIMIT: ${CHAT_RATE_LIMIT:-10/minute}
+      LOGIN_RATE_LIMIT: ${LOGIN_RATE_LIMIT:-5/minute}
+      SIGNUP_RATE_LIMIT: ${SIGNUP_RATE_LIMIT:-5/hour}
+      STRANDS_PROVIDER: ${STRANDS_PROVIDER:-ollama}
+      STRANDS_MODEL_ID: ${STRANDS_MODEL_ID:-llama3.1}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      NEMO_GUARDRAILS_ENABLED: ${NEMO_GUARDRAILS_ENABLED:-false}
+      NEMO_GUARDRAILS_MODEL: ${NEMO_GUARDRAILS_MODEL:-}
+      POLICY_EMBEDDING_MODEL: ${POLICY_EMBEDDING_MODEL:-}
+      ORDER_TRACKING_URL: ${ORDER_TRACKING_URL:-}
+      ORDER_TRACKING_API_TOKEN: ${ORDER_TRACKING_API_TOKEN:-}
+      SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-false}
+      SECURE_COOKIES: ${SECURE_COOKIES:-true}
+      SECURE_HSTS_SECONDS: ${SECURE_HSTS_SECONDS:-0}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    volumes:
+      - policy_media:/app/backend/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=4)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    networks:
+      - internal
+
+  worker:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    init: true
+    command:
+      - celery
+      - -A
+      - supportly
+      - worker
+      - --loglevel=info
+      - --concurrency=${CELERY_WORKER_CONCURRENCY:-1}
+      - --max-tasks-per-child=100
+    environment: *app_environment
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - policy_media:/app/backend/media
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - internal
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local-ollama"]
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - internal
+
+volumes:
+  postgres_data:
+  redis_data:
+  policy_media:
+  ollama_data:
+
+networks:
+  internal:
+    driver: bridge
