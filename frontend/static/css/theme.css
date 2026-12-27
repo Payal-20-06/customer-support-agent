@@ -422,3 +422,179 @@ body.dark .cursor-glow {
   z-index: 9999;
   animation: clickRipple 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }
+
+
+/* Icon-only theme toggle + High-Contrast Editorial Dark Theme (Black & White balance) */
+.theme-pill {
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+body.dark,
+body.dark p,
+body.dark li,
+body.dark span,
+body.dark label,
+body.dark td,
+body.dark th,
+body.dark a {
+  color: #F5F5F4 !important;
+}
+body.dark .text-muted,
+body.dark .text-stone,
+body.dark small {
+  color: #D6D3D1 !important;
+}
+body.dark .navbar-toggler-icon {
+  filter: invert(1);
+}
+/* Mirror light theme's dark accents with crisp white contrast blocks in dark mode */
+body.dark .btn-ink {
+  background: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  color: #111827 !important;
+}
+body.dark .btn-ink:hover {
+  background: #E7E5E4 !important;
+  color: #111827 !important;
+}
+body.dark .btn-outline-dark,
+body.dark .btn-outline-secondary {
+  border-color: #57534E !important;
+  color: #FFFFFF !important;
+}
+body.dark .btn-outline-dark:hover,
+body.dark .btn-outline-secondary:hover {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+}
+body.dark .photo figcaption,
+body.dark .tile figcaption {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+}
+body.dark .photo figcaption small,
+body.dark .tile figcaption small {
+  color: #44403C !important;
+}
+body.dark .msg.user {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+}
+body.dark .msg.user * {
+  color: #111827 !important;
+}
+body.dark .badge,
+body.dark .chip {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+}
+body.dark footer,
+body.dark .border-top,
+body.dark .border-bottom {
+  border-color: #292524 !important;
+}
+
+
+/* ===== SoleDistrict-Inspired Dark Editorial Landing Palette ===== */
+/* Charcoal Espresso (#11100F) + Warm Bone White (#F5F3EF) + Burnt Rust Mocha (#9E442A) */
+body.dark {
+  background: #11100F !important;
+  color: #F5F3EF !important;
+}
+body.dark .navbar {
+  background: #11100F !important;
+  border-bottom: 1px solid #262220 !important;
+}
+body.dark .eyebrow,
+body.dark .kicker,
+body.dark .hero-eyebrow {
+  color: #B45334 !important;
+  letter-spacing: 0.14em;
+}
+body.dark .btn-ink {
+  background: #9E442A !important;
+  border-color: #9E442A !important;
+  color: #FAF9F6 !important;
+}
+body.dark .btn-ink:hover {
+  background: #843720 !important;
+  border-color: #843720 !important;
+  color: #FFFFFF !important;
+}
+body.dark .hero-field,
+body.dark .hero-bar {
+  background: #1B1816 !important;
+  border-color: #2E2926 !important;
+  color: #F5F3EF !important;
+}
+body.dark .surface,
+body.dark .chat-shell,
+body.dark .card {
+  background: #181614 !important;
+  border: 1px solid #2B2623 !important;
+  color: #F5F3EF !important;
+}
+/* Workspaces cards: crisp dark espresso cards with warm white headings */
+body.dark .surface.feature {
+  background: #1B1816 !important;
+  border: 1px solid #2E2926 !important;
+}
+body.dark .surface.feature:hover {
+  border-color: #9E442A !important;
+}
+body.dark .surface.feature h3,
+body.dark .surface.feature .feature-arrow {
+  color: #F5F3EF !important;
+}
+body.dark .surface.feature p {
+  color: #B5AFA8 !important;
+}
+/* Q&A "Still have a question?" contrast bone-white card (matching SoleDistrict) */
+body.dark .faq-help {
+  background: #F5F3EF !important;
+  border: 1px solid #E7E5E4 !important;
+  border-radius: 16px;
+}
+body.dark .faq-help i,
+body.dark .faq-help h3,
+body.dark .faq-help p {
+  color: #11100F !important;
+}
+body.dark .faq-help p {
+  color: #57534E !important;
+}
+/* Q&A Accordion: crystal-clear white questions & taupe answers on dark charcoal */
+body.dark .faq .accordion-item {
+  background: transparent !important;
+  border-color: #2B2623 !important;
+}
+body.dark .faq .accordion-button {
+  background: transparent !important;
+  color: #F5F3EF !important;
+  box-shadow: none !important;
+}
+body.dark .faq .accordion-button::after {
+  filter: invert(1) brightness(1.6);
+}
+body.dark .faq .accordion-body {
+  color: #C7C2BC !important;
+}
+/* Bottom CTA band: rich burnt-rust mocha gradient */
+body.dark .cta-band {
+  background: linear-gradient(135deg, #2A1610 0%, #6E2C1A 60%, #9E442A 100%) !important;
+  border: 1px solid #4A2418 !important;
+  color: #FAF9F6 !important;
+}
+body.dark .cta-band .btn-light {
+  background: #F5F3EF !important;
+  color: #11100F !important;
+}
+body.dark footer {
+  background: #0C0B0A !important;
+  border-top: 1px solid #262220 !important;
+}

@@ -487,9 +487,7 @@ $('#btn-logout').addEventListener('click', async () => {
     const isDark = mode === 'dark';
     document.body.classList.toggle('dark', isDark);
     const icon = document.getElementById('site-theme-icon');
-    const label = document.getElementById('site-theme-label');
     if (icon) icon.className = isDark ? 'bi bi-sun' : 'bi bi-moon-stars';
-    if (label) label.textContent = isDark ? 'Light' : 'Dark';
   }
   applySiteTheme(localStorage.getItem('supportly-theme') || 'light');
   document.getElementById('site-theme-toggle')?.addEventListener('click', () => {
