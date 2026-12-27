@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+import sys
 
 import dj_database_url
 from dotenv import load_dotenv
@@ -86,7 +87,14 @@ WSGI_APPLICATION = 'supportly.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 database_url = os.environ.get('DATABASE_URL', '').strip()
-if database_url:
+if 'test' in sys.argv and os.environ.get('USE_NEON_FOR_TESTS', '').lower() != 'true':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': ':memory:',
+        }
+    }
+elif database_url:
     DATABASES = {
         'default': dj_database_url.parse(
             database_url,
@@ -163,7 +171,49 @@ CELERY_RESULT_SERIALIZER = 'json'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 300
+REDIS_URL = os.environ.get('REDIS_URL', '').strip()
+REDIS_KEY_PREFIX = os.environ.get('REDIS_KEY_PREFIX', 'supportly').strip() or 'supportly'
+CACHE_TTL_SECONDS = max(1, int(os.environ.get('CACHE_TTL_SECONDS', '300')))
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django_redis.cache.RedisCache',
+            'LOCATION': REDIS_URL,
+            'OPTIONS': {
+                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+                'CONNECTION_POOL_KWARGS': {'max_connections': 100},
+            },
+            'KEY_PREFIX': REDIS_KEY_PREFIX,
+            'TIMEOUT': CACHE_TTL_SECONDS,
+        }
+    }
+else:
+    # A process-local cache keeps isolated development and test runs independent
+    # when no Redis URL is configured. Compose always provides the shared Redis URL.
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'supportly-local',
+            'TIMEOUT': CACHE_TTL_SECONDS,
+        }
+    }
+
+API_ANON_RATE_LIMIT = os.environ.get('API_ANON_RATE_LIMIT', '60/hour').strip()
+API_USER_RATE_LIMIT = os.environ.get('API_USER_RATE_LIMIT', '300/hour').strip()
+CHAT_RATE_LIMIT = os.environ.get('CHAT_RATE_LIMIT', '10/minute').strip()
+LOGIN_RATE_LIMIT = os.environ.get('LOGIN_RATE_LIMIT', '5/minute').strip()
+SIGNUP_RATE_LIMIT = os.environ.get('SIGNUP_RATE_LIMIT', '5/hour').strip()
 POLICY_EMBEDDING_MODEL = os.environ.get('POLICY_EMBEDDING_MODEL', '').strip()
+POLICY_EMBEDDING_PROVIDER = os.environ.get(
+    'POLICY_EMBEDDING_PROVIDER',
+    'sentence-transformers' if POLICY_EMBEDDING_MODEL else 'none',
+).strip().lower()
+POLICY_EMBEDDING_DIMENSIONS = int(os.environ.get('POLICY_EMBEDDING_DIMENSIONS', '384'))
+PINECONE_MEMORY_ENABLED = os.environ.get('PINECONE_MEMORY_ENABLED', 'false').lower() == 'true'
+PINECONE_API_KEY = os.environ.get('PINECONE_API_KEY', '').strip()
+PINECONE_INDEX = os.environ.get('PINECONE_INDEX', '').strip()
+POLICY_RERANK_ENABLED = os.environ.get('POLICY_RERANK_ENABLED', 'false').lower() == 'true'
+POLICY_RERANK_MODEL = os.environ.get('POLICY_RERANK_MODEL', 'cohere-rerank-4-fast').strip()
 POLICY_UPLOAD_DIR = MEDIA_ROOT / 'policies'
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
@@ -181,3 +231,9 @@ CORS_ALLOW_CREDENTIALS = True
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+if 'test' in sys.argv:
+    os.environ['STRANDS_MODEL_ID'] = ''
+    POLICY_EMBEDDING_PROVIDER = 'none'
+    PINECONE_MEMORY_ENABLED = False
+    POLICY_RERANK_ENABLED = False

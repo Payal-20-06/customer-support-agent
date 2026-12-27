@@ -8,6 +8,7 @@ from django.db import transaction
 from pypdf import PdfReader
 
 from dashboard.models import PolicyChunk, StorePolicy
+from dashboard.services.embeddings import encode_texts
 
 logger = logging.getLogger(__name__)
 CHUNK_SIZE = 1200
@@ -39,13 +40,10 @@ def split_policy_text(text):
 
 
 def _encode_chunks(chunks):
-    model_name = settings.POLICY_EMBEDDING_MODEL
-    if not model_name:
+    vectors = encode_texts(chunks)
+    if vectors is None:
         return [None] * len(chunks)
-    from dashboard.services.policies import _embedding_model
-
-    vectors = _embedding_model(model_name).encode(chunks, normalize_embeddings=True)
-    return [vector.tolist() for vector in vectors]
+    return vectors
 
 
 @shared_task(bind=True, name='dashboard.preprocess_policy_pdf')
@@ -88,6 +86,17 @@ def preprocess_policy_pdf(self, policy_id, pdf_path):
         'Processed policy %s into %s chunks (embeddings=%s)',
         policy_id,
         len(chunks),
-        bool(settings.POLICY_EMBEDDING_MODEL),
+        settings.POLICY_EMBEDDING_PROVIDER != 'none',
     )
     return {'policy_id': policy_id, 'chunks': len(chunks), 'status': policy.processing_status}
+
+
+@shared_task(bind=True, name='dashboard.index_conversation_memory', max_retries=3, default_retry_delay=30)
+def index_conversation_memory(self, message_id):
+    from dashboard.services.memory import store_message_memory
+
+    try:
+        return {'stored': store_message_memory(message_id), 'message_id': message_id}
+    except Exception as error:
+        logger.warning('Could not index conversation message %s in Pinecone', message_id)
+        raise self.retry(exc=error)

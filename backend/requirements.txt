@@ -2,16 +2,18 @@
 Django>=5.2,<6.0
 djangorestframework
 django-cors-headers
+django-redis>=5.4,<6.0
 dj-database-url>=2.2,<3.0
 celery[redis]>=5.4,<6.0
 redis>=5,<7
 
 psycopg[binary]
 pgvector
+pinecone
 
 strands-agents
+mcp
 ollama>=0.5,<1.0
-boto3
 python-dotenv
 
 pypdf

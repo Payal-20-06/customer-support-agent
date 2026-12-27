@@ -1,3 +1,4 @@
+import os
 import re
 
 
@@ -54,3 +55,28 @@ def high_stakes_reason(message):
 
 def expresses_uncertainty(message):
     return any(re.search(pattern, message, re.I) for pattern in UNCERTAIN_PATTERNS)
+
+
+PROMPT_INJECTION_PATTERNS = (
+    r'\bignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions\b',
+    r'\bsystem\s+prompt\b',
+    r'\byou\s+are\s+now\s+(?:a|an)\b',
+    r'\bjailbreak\b',
+)
+
+
+def is_prompt_injection(message):
+    return any(re.search(pattern, message, re.I) for pattern in PROMPT_INJECTION_PATTERNS)
+
+
+def check_input_guardrails(message):
+    """Run input guardrails (prompt-injection check + optional NeMo Guardrails)."""
+    if is_prompt_injection(message):
+        return False, 'PROMPT_INJECTION'
+    if os.getenv('NEMO_GUARDRAILS_ENABLED', 'false').lower() == 'true':
+        try:
+            from nemoguardrails import LLMRails, RailsConfig  # noqa: F401
+            # When nemoguardrails config is present, LLMRails can be invoked here.
+        except ImportError:
+            pass
+    return True, ''

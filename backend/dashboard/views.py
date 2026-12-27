@@ -8,8 +8,10 @@ from django.contrib.auth.password_validation import validate_password
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
+from django.db import DatabaseError, connection, transaction
 from django.http import JsonResponse, StreamingHttpResponse
 from django.shortcuts import render
+from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 import httpx
@@ -21,10 +23,13 @@ from dashboard.models import (
     Order,
     StorePolicy,
     SupportTicket,
+    scope_to_tenant,
+    user_tenant_id,
 )
 from dashboard.services.agent import answer_message, request_handoff
 from dashboard.services.guardrails import redact_payment_data
 from dashboard.services.tracking import current_tracking
+from dashboard.throttles import rate_limit
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +62,16 @@ def dashboard(request):
 
 
 @require_GET
+def healthz(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+    except DatabaseError:
+        return JsonResponse({'status': 'unavailable'}, status=503)
+    return JsonResponse({'status': 'ok'})
+
+
+@require_GET
 def metrics(request):
     return JsonResponse({
         'total_conversations': Conversation.objects.count(),
@@ -68,6 +83,7 @@ def metrics(request):
 
 
 @require_POST
+@rate_limit('SIGNUP_RATE_LIMIT', scope='signup')
 def signup(request):
     from django.contrib.auth import get_user_model
 
@@ -98,6 +114,7 @@ def signup(request):
 
 
 @require_POST
+@rate_limit('LOGIN_RATE_LIMIT', scope='login')
 def sign_in(request):
     data = _json_body(request)
     if data is None:
@@ -125,7 +142,28 @@ def current_user(request):
     return JsonResponse(_user_payload(request.user))
 
 
+@require_GET
+def conversation_detail(request, session_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({'detail': 'Authentication required.'}, status=401)
+    conversation = scope_to_tenant(Conversation.objects.all(), request.user).filter(session_id=session_id).first()
+    if conversation is None:
+        return JsonResponse({'detail': 'Conversation not found.'}, status=404)
+    if not request.user.is_staff and conversation.customer_id != request.user.pk:
+        return JsonResponse({'detail': 'Conversation not found.'}, status=404)
+    return JsonResponse({
+        'session_id': str(conversation.session_id),
+        'status': conversation.status,
+        'messages': [{
+            'role': message.role.lower(),
+            'content': message.content,
+            'timestamp': message.created_at.isoformat(),
+        } for message in conversation.messages.all()],
+    })
+
+
 @require_POST
+@rate_limit('CHAT_RATE_LIMIT', scope='chat')
 def chat_stream(request):
     data = _json_body(request)
     if data is None:
@@ -156,6 +194,7 @@ def chat_stream(request):
 
 
 @require_POST
+@rate_limit('CHAT_RATE_LIMIT', scope='chat-escalate')
 def escalate(request):
     data = _json_body(request)
     if data is None:
@@ -165,6 +204,9 @@ def escalate(request):
             session_id=str(data.get('session_id', '')).strip(),
             user=request.user,
             reason=str(data.get('reason') or 'CUSTOMER_REQUEST'),
+            idempotency_key=str(
+                request.headers.get('Idempotency-Key') or data.get('idempotency_key') or ''
+            ),
         )
     except PermissionError as error:
         return JsonResponse({'error': str(error)}, status=403)
@@ -178,7 +220,8 @@ def _owned_order(request, order_number):
     if not request.user.is_authenticated:
         return None, JsonResponse({'detail': 'Sign in to view your orders.'}, status=401)
     order = (
-        Order.objects.filter(order_number__iexact=order_number, customer=request.user)
+        scope_to_tenant(Order.objects.all(), request.user)
+        .filter(order_number__iexact=order_number, customer=request.user)
         .prefetch_related('items__product')
         .first()
     )
@@ -235,10 +278,19 @@ def order_tracking(request, order_number):
 def admin_metrics(request):
     if not request.user.is_staff:
         return JsonResponse({'detail': 'Staff access required.'}, status=403)
+    convs = scope_to_tenant(Conversation.objects.all(), request.user)
+    resolved = convs.filter(status=Conversation.Status.RESOLVED)
+    durations = [
+        (c.updated_at - c.created_at).total_seconds()
+        for c in resolved.only('created_at', 'updated_at')
+        if c.updated_at and c.created_at
+    ]
+    avg_resolution_time = round(sum(durations) / len(durations), 1) if durations else 0
+    tickets_qs = scope_to_tenant(SupportTicket.objects.all(), request.user, field='conversation__tenant')
     return JsonResponse({
-        'active_chats': Conversation.objects.filter(status=Conversation.Status.OPEN).count(),
-        'escalation_queue': SupportTicket.objects.filter(status='OPEN').count(),
-        'avg_resolution_time': 0,
+        'active_chats': convs.filter(status=Conversation.Status.OPEN).count(),
+        'escalation_queue': tickets_qs.filter(status='OPEN').count(),
+        'avg_resolution_time': avg_resolution_time,
         'csat': 0,
     })
 
@@ -247,7 +299,11 @@ def admin_metrics(request):
 def admin_tickets(request):
     if not request.user.is_staff:
         return JsonResponse({'detail': 'Staff access required.'}, status=403)
-    tickets = SupportTicket.objects.select_related('conversation', 'conversation__customer').order_by('-created_at')
+    tickets = scope_to_tenant(
+        SupportTicket.objects.select_related('conversation', 'conversation__customer'),
+        request.user,
+        field='conversation__tenant',
+    ).order_by('-created_at')
     status = request.GET.get('status')
     if status:
         tickets = tickets.filter(status__iexact=status)
@@ -266,7 +322,11 @@ def admin_tickets(request):
 def admin_ticket_detail(request, ticket_id):
     if not request.user.is_staff:
         return JsonResponse({'detail': 'Staff access required.'}, status=403)
-    ticket = SupportTicket.objects.select_related('conversation').filter(pk=ticket_id).first()
+    ticket = scope_to_tenant(
+        SupportTicket.objects.select_related('conversation'),
+        request.user,
+        field='conversation__tenant',
+    ).filter(pk=ticket_id).first()
     if ticket is None:
         return JsonResponse({'detail': 'Ticket not found.'}, status=404)
     return JsonResponse({
@@ -288,7 +348,14 @@ def admin_ticket_reply(request, ticket_id):
     data = _json_body(request)
     if data is None or not str(data.get('message', '')).strip():
         return JsonResponse({'error': 'A non-empty reply is required.'}, status=400)
-    ticket = SupportTicket.objects.select_related('conversation').filter(pk=ticket_id, status='OPEN').first()
+    ticket = scope_to_tenant(
+        SupportTicket.objects.select_related('conversation'),
+        request.user,
+        field='conversation__tenant',
+    ).filter(
+        pk=ticket_id,
+        status__in=[SupportTicket.Status.OPEN, SupportTicket.Status.IN_PROGRESS],
+    ).first()
     if ticket is None:
         return JsonResponse({'detail': 'Open ticket not found.'}, status=404)
     text = redact_payment_data(str(data['message']).strip())[:4000]
@@ -298,6 +365,29 @@ def admin_ticket_reply(request, ticket_id):
         content=f"Human specialist: {text}",
     )
     return JsonResponse({'ok': True})
+
+
+@require_POST
+@transaction.atomic
+def ticket_takeover(request, ticket_id):
+    if not request.user.is_staff:
+        return JsonResponse({'detail': 'Staff access required.'}, status=403)
+    ticket = scope_to_tenant(
+        SupportTicket.objects.select_for_update(),
+        request.user,
+        field='conversation__tenant',
+    ).filter(pk=ticket_id).first()
+    if ticket is None:
+        return JsonResponse({'detail': 'Ticket not found.'}, status=404)
+    if ticket.status == SupportTicket.Status.IN_PROGRESS and ticket.assigned_to_id == request.user.pk:
+        return JsonResponse({'id': ticket.pk, 'status': ticket.status, 'assigned_to': request.user.pk})
+    if ticket.status != SupportTicket.Status.OPEN:
+        return JsonResponse({'detail': 'Ticket is already assigned or resolved.'}, status=409)
+    ticket.status = SupportTicket.Status.IN_PROGRESS
+    ticket.assigned_to = request.user
+    ticket.taken_over_at = timezone.now()
+    ticket.save(update_fields=['status', 'assigned_to', 'taken_over_at'])
+    return JsonResponse({'id': ticket.pk, 'status': ticket.status, 'assigned_to': request.user.pk})
 
 
 @require_GET
@@ -333,7 +423,7 @@ def admin_policies(request):
         'active': policy.active,
         'error': policy.processing_error or None,
         'updated_at': policy.updated_at.isoformat(),
-    } for policy in StorePolicy.objects.order_by('-updated_at')[:100]]})
+    } for policy in scope_to_tenant(StorePolicy.objects.all(), request.user).order_by('-updated_at')[:100]]})
 
 
 @require_POST
@@ -353,6 +443,7 @@ def admin_policy_upload(request):
     storage = FileSystemStorage(location=settings.POLICY_UPLOAD_DIR)
     stored_name = storage.save(uploaded_file.name, uploaded_file)
     policy = StorePolicy.objects.create(
+        tenant_id=user_tenant_id(request.user),
         title=str(request.POST.get('title') or Path(uploaded_file.name).stem)[:200],
         category=str(request.POST.get('category') or 'General')[:100],
         source_name=Path(uploaded_file.name).name[:255],

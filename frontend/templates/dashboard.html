@@ -4,10 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Supportly AI · Sajibur</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%236366F1%27/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/png" href="/static/img/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
@@ -30,7 +27,7 @@
   <body class="dash">
     <aside class="sidebar" id="sidebar">
       <a class="sb-brand" href="#overview" data-section="overview"
-        ><span class="sb-logo"><i class="bi bi-stars"></i></span>Supportly AI</a
+        ><span class="sb-logo" style="background:#ffffff;border:1px solid #e5e7eb;overflow:hidden;"><img src="/static/img/logo.png" alt="Supportly AI" style="width:24px;height:24px;object-fit:contain;" /></span>Supportly AI</a
       >
       <nav class="sb-nav" aria-label="Dashboard">
         <p class="sb-label">Workspace</p>
@@ -359,26 +356,22 @@
           <div class="page-head">
             <div>
               <h1>Orders</h1>
-              <p>Orders customers asked the agent about.</p>
+              <p>Track shipments, carriers, and customer order statuses.</p>
+            </div>
+            <div class="input-icon" style="min-width: 260px">
+              <i class="bi bi-search"></i>
+              <input
+                class="form-control"
+                id="orders-search"
+                placeholder="Search orders by ID, status, or customer…"
+                aria-label="Search orders"
+              />
             </div>
           </div>
-          <div class="card-x">
-            <div class="table-responsive">
-              <table class="table table-x align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th>Order</th>
-                    <th>Customer</th>
-                    <th>Items</th>
-                    <th>Total</th>
-                    <th>Carrier</th>
-                    <th>ETA</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="orders-body"></tbody>
-              </table>
-            </div>
+          <div class="order-tabs" id="order-tabs"></div>
+          <div class="row g-3 align-items-start">
+            <div class="col-xl-7"><div class="orders-grid" id="orders-grid"></div></div>
+            <div class="col-xl-5"><div class="ship-detail" id="order-detail"></div></div>
           </div>
         </section>
 

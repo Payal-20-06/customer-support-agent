@@ -580,15 +580,99 @@
   });
   onShow.inbox = renderInbox;
 
-  /* ---------- Orders, products, knowledge base ---------- */
-  $("#orders-body").innerHTML = D.orders
-    .map(
-      (
-        o,
-      ) => `<tr><td class="fw-medium">${o.id}</td><td><div class="cust">${avatar(o.customer, "avatar-sm")}${esc(o.customer)}</div></td>
-    <td>${o.items} item${o.items > 1 ? "s" : ""}</td><td>$${o.total.toFixed(2)}</td><td>${o.carrier}</td><td class="text-muted">${o.eta}</td><td>${badge(o.status)}</td></tr>`,
-    )
-    .join("");
+  /* ---------- Orders (split-pane cards + shipment detail), products, knowledge base ---------- */
+  let orderFilter = "All";
+  let selectedOrderId = D.orders[0] ? D.orders[0].id : null;
+  const orderSteps = ["Created", "Processing", "In Transit", "Delivered"];
+
+  function renderOrders() {
+    const query = ($("#orders-search")?.value || "").trim().toLowerCase();
+    const statuses = ["All", ...new Set(D.orders.map((o) => o.status))];
+    const tabsEl = $("#order-tabs");
+    if (tabsEl) {
+      tabsEl.innerHTML = statuses
+        .map((st) => {
+          const count = st === "All" ? D.orders.length : D.orders.filter((o) => o.status === st).length;
+          return `<button type="button" class="${orderFilter === st ? "active" : ""}" data-ostatus="${esc(st)}">${esc(st)}<span>${count}</span></button>`;
+        })
+        .join("");
+    }
+    const list = D.orders.filter((o) => {
+      if (orderFilter !== "All" && o.status !== orderFilter) return false;
+      if (!query) return true;
+      return `${o.id} ${o.customer} ${o.status} ${o.carrier}`.toLowerCase().includes(query);
+    });
+    if (!list.some((o) => o.id === selectedOrderId)) {
+      selectedOrderId = list[0] ? list[0].id : null;
+    }
+    const gridEl = $("#orders-grid");
+    if (gridEl) {
+      gridEl.innerHTML = list.length
+        ? list
+            .map(
+              (o) => `<div class="order-card ${o.id === selectedOrderId ? "selected" : ""}" data-oid="${esc(o.id)}">
+                <div class="order-card-head"><span class="order-id">#${esc(o.id)}</span>${badge(o.status)}</div>
+                <div class="order-meta">Customer</div><div class="order-val">${esc(o.customer)}</div>
+                <div class="d-flex justify-content-between align-items-end">
+                  <div><div class="order-meta">ETA</div><div class="order-val mb-0">${esc(o.eta)}</div></div>
+                  <div class="text-end"><div class="order-meta">Carrier</div><div class="small fw-medium">${esc(o.carrier)}</div></div>
+                </div>
+              </div>`,
+            )
+            .join("")
+        : '<div class="text-muted small p-3">No matching orders.</div>';
+    }
+    const detailEl = $("#order-detail");
+    const active = D.orders.find((o) => o.id === selectedOrderId);
+    if (detailEl) {
+      if (!active) {
+        detailEl.innerHTML = '<div class="text-muted small">Select an order to inspect shipment details.</div>';
+      } else {
+        const stepIdx = Math.max(0, orderSteps.indexOf(active.status));
+        const pct = active.status === "Delivered" ? 100 : active.status === "In Transit" ? 68 : 35;
+        detailEl.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div><div class="order-meta">Shipment Details</div><h2 class="mb-0">#${esc(active.id)}</h2></div>
+            ${badge(active.status)}
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><div class="order-meta">Customer</div><div class="order-val">${esc(active.customer)}</div></div>
+            <div class="col-6"><div class="order-meta">Estimated Delivery</div><div class="order-val">${esc(active.eta)}</div></div>
+            <div class="col-6"><div class="order-meta">Carrier</div><div class="order-val mb-0"><i class="bi bi-truck me-1"></i>${esc(active.carrier)}</div></div>
+            <div class="col-6"><div class="order-meta">Order Total</div><div class="order-val mb-0">$${active.total.toFixed(2)} (${active.items} item${active.items > 1 ? "s" : ""})</div></div>
+          </div>
+          <div class="ship-stepper">
+            ${orderSteps
+              .map(
+                (s, i) => `<div class="ship-step ${i < stepIdx ? "done" : i === stepIdx ? "current" : ""}"><div class="dot"></div>${esc(s)}</div>`,
+              )
+              .join("")}
+          </div>
+          <div class="ship-kpi mb-3">
+            <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Delivery progress</span><strong>${pct}%</strong></div>
+            <div class="ship-bar"><i style="width:${pct}%"></i></div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-accent flex-grow-1" data-section="inbox"><i class="bi bi-chat-dots me-1"></i>Message Customer</button>
+            <button type="button" class="btn btn-soft" data-section="conversations">View Tickets</button>
+          </div>`;
+      }
+    }
+  }
+  $("#order-tabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-ostatus]");
+    if (!btn) return;
+    orderFilter = btn.dataset.ostatus;
+    renderOrders();
+  });
+  $("#orders-grid")?.addEventListener("click", (e) => {
+    const card = e.target.closest(".order-card[data-oid]");
+    if (!card) return;
+    selectedOrderId = card.dataset.oid;
+    renderOrders();
+  });
+  $("#orders-search")?.addEventListener("input", renderOrders);
+  renderOrders();
   $("#products-grid").innerHTML = D.products
     .map(
       (p) => `<div class="col-sm-6 col-xl-4"><div class="card-x product">
