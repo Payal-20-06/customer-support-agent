@@ -8,9 +8,13 @@ AI-powered customer support platform built with **Django**, **Bootstrap 5**, **V
 
 ---
 
-## Dashboard Preview
+## Live Preview
 
-![Supportly AI Admin Dashboard](frontend/static/img/dashboard-preview.jpg)
+### Customer App (`/`)
+![Supportly AI Customer App](frontend/static/img/app-preview.png)
+
+### Admin Dashboard (`/dashboard/`)
+![Supportly AI Admin Dashboard](frontend/static/img/dashboard-preview.png)
 
 ---
 
