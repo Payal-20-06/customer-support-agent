@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/static/img/logo.png" alt="Supportly AI Logo" width="72" />
+  <img src="frontend/static/img/logo.png" alt="Supportly AI 3D Logo" width="110" style="border-radius: 24px;" />
 </p>
 
 <h1 align="center">Supportly AI — Customer Support & Order Intelligence Agent</h1>
