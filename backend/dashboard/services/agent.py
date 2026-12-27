@@ -4,6 +4,7 @@ import re
 import time
 
 import httpx
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from strands import Agent, tool
@@ -51,13 +52,21 @@ def _queue_memory_index(message):
     if not pinecone_is_configured() or not message.conversation.customer_id:
         return
 
+    import socket
+    from urllib.parse import urlparse
+    from django.conf import settings
     from dashboard.tasks import index_conversation_memory
 
     def enqueue():
         try:
+            parsed = urlparse(getattr(settings, 'CELERY_BROKER_URL', 'redis://127.0.0.1:6379/0'))
+            with socket.create_connection((parsed.hostname or '127.0.0.1', parsed.port or 6379), timeout=0.15):
+                pass
             index_conversation_memory.delay(message.pk)
+        except OSError:
+            logger.debug('Celery broker unavailable; skipping async memory index for message %s', message.pk)
         except Exception:
-            logger.exception('Could not queue Pinecone memory indexing for message %s', message.pk)
+            logger.warning('Could not queue Pinecone memory indexing for message %s', message.pk)
 
     transaction.on_commit(enqueue)
 
@@ -188,10 +197,15 @@ def _run_strands(message, user, history, tool_calls):
         return None
     provider = os.environ.get('STRANDS_PROVIDER', 'ollama').strip().lower()
     if provider == 'ollama':
+        host = os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434').strip()
+        try:
+            httpx.get(f'{host.rstrip("/")}/api/tags', timeout=0.35)
+        except Exception:
+            return None
         from strands.models.ollama import OllamaModel
 
         model = OllamaModel(
-            host=os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434').strip(),
+            host=host,
             model_id=model_id,
             temperature=0.1,
         )
@@ -247,10 +261,10 @@ def answer_message(*, message, session_id=None, user):
     if not allowed:
         raise ValueError('Message blocked by safety guardrails.')
 
-    if session_id:
+    if session_id and str(session_id).lower() not in {'none', 'null'}:
         try:
             conversation = Conversation.objects.select_for_update().get(session_id=session_id)
-        except (Conversation.DoesNotExist, ValueError):
+        except (Conversation.DoesNotExist, ValueError, ValidationError):
             conversation = None
         if conversation and conversation.customer_id and conversation.customer_id != getattr(user, 'pk', None):
             raise PermissionError('This conversation belongs to another customer.')
@@ -305,15 +319,24 @@ def answer_message(*, message, session_id=None, user):
                     reason = 'UNCERTAIN_EVIDENCE'
                     should_escalate = True
                 except Exception as error:
-                    logger.exception(
-                        'Strands agent invocation failed for conversation %s',
+                    logger.warning(
+                        'Strands agent unavailable for conversation %s (%s); trying deterministic fallback.',
                         conversation.session_id,
+                        error,
                     )
-                    reply = 'I’m having trouble checking that safely. I’m handing this conversation to a support specialist.'
-                    decision = 'AGENT_ERROR'
-                    reason = 'AGENT_ERROR'
-                    should_escalate = True
-                    error_text = str(error)[:1000]
+                    fb_reply, fb_decision, fb_conf, fb_esc = _fallback_answer(clean_message, user)
+                    if fb_reply:
+                        reply = fb_reply
+                        decision = fb_decision
+                        confidence = fb_conf
+                        should_escalate = fb_esc
+                        error_text = ''
+                    else:
+                        reply = 'I’m having trouble checking that safely. I’m handing this conversation to a support specialist.'
+                        decision = 'AGENT_ERROR'
+                        reason = 'AGENT_ERROR'
+                        should_escalate = True
+                        error_text = str(error)[:1000]
                 else:
                     decision = 'STRANDS_AGENT'
                     error_text = ''

@@ -51,7 +51,6 @@
     products: "Products",
     knowledge: "Knowledge Base",
     agent: "AI Agent",
-    analytics: "Analytics",
     settings: "Settings",
   };
   const onShow = {};
@@ -182,6 +181,7 @@
   const charts = {};
 
   function volumeChart(R) {
+    if (!$("#ch-volume")) return null;
     const ctx = $("#ch-volume").getContext("2d");
     const fill = ctx.createLinearGradient(0, 0, 0, 260);
     fill.addColorStop(0, "rgba(91,61,245,.25)");
@@ -223,6 +223,7 @@
     });
   }
   function splitChart(R) {
+    if (!$("#ch-split")) return null;
     return new Chart($("#ch-split"), {
       type: "bar",
       data: {
@@ -267,6 +268,7 @@
     };
   }
   function rateChart(R) {
+    if (!$("#ch-rate")) return null;
     const r = rateData(R);
     return new Chart($("#ch-rate"), {
       type: "doughnut",
@@ -326,24 +328,7 @@
   }
   $("#range").addEventListener("change", updateRange);
   onShow.overview = () => {
-    if (!charts.volume) updateRange();
-  };
-
-  onShow.analytics = () => {
-    $$("#weekly-performance button").forEach((bar) => {
-      bar.addEventListener("click", () => {
-        $$("#weekly-performance button").forEach((item) => item.classList.remove("active"));
-        bar.classList.add("active");
-        $("#weekly-detail").textContent =
-          `${bar.dataset.day}: ${bar.dataset.value} conversations`;
-      });
-    });
-    $$(".category-bars button").forEach((item) => {
-      item.addEventListener("click", () => {
-        $$(".category-bars button").forEach((row) => row.classList.remove("active"));
-        item.classList.add("active");
-      });
-    });
+    updateRange();
   };
 
   /* ---------- Conversations table (reusable) ---------- */
@@ -754,7 +739,7 @@
   });
   renderNotifs();
 
-  $("#activity").innerHTML = D.activity
+  if ($("#activity")) $("#activity").innerHTML = D.activity
     .map(
       (
         a,
@@ -830,7 +815,7 @@
     a.title = a.textContent.trim();
   });
   const fc = byId(4820);
-  $("#focus").innerHTML =
+  if ($("#focus")) $("#focus").innerHTML =
     `<span class="chip warn"><i class="bi bi-exclamation-triangle"></i>Escalated ${fc.time}</span>
     <h2 class="h3 mt-3 mb-1" style="font-weight:500;letter-spacing:-.03em">${esc(fc.subject)}</h2>
     <div class="text-muted">${esc(fc.customer)} · ${fc.channel} · assigned to ${esc(fc.assigned)}</div>
@@ -870,6 +855,7 @@
     const left = BRIEF.filter(
       (b) => !dismissed.has(b.id) && byId(b.id).status !== "Resolved",
     );
+    if (!$("#brief")) return;
     $("#brief").innerHTML =
       `<span class="chip"><i class="bi bi-stars"></i>AI agent · ${left.length} need${left.length === 1 ? "s" : ""} you</span>
       <h2>${left.length ? `${left.length} conversation${left.length === 1 ? "" : "s"} need a decision. The rest are on plan.` : "All caught up. The agent is handling the rest."}</h2>` +
@@ -1038,6 +1024,136 @@
   });
   renderBentoQueue();
   renderMiniBars("W");
+
+  /* ---------- Rexora-Style Profit Chart, Top Products & Orders Curve ---------- */
+  if ($("#rx-top-products")) {
+    const icons = ["bi-bag-check", "bi-smartwatch", "bi-headphones", "bi-earbuds", "bi-box-seam"];
+    $("#rx-top-products").innerHTML = D.products
+      .slice(0, 4)
+      .map(
+        (p, i) => `<div class="rx-prod-item">
+          <span class="rx-prod-ico"><i class="bi ${icons[i % icons.length]}"></i></span>
+          <div class="min-w-0 flex-grow-1">
+            <div class="fw-semibold small text-truncate">${esc(p.name)}</div>
+            <div class="text-muted" style="font-size:.72rem">${esc(p.category || "Catalog")}</div>
+          </div>
+          <strong class="small">$${Number(p.price).toFixed(0)}</strong>
+        </div>`,
+      )
+      .join("");
+  }
+
+  if ($("#ch-profit") && typeof Chart !== "undefined") {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const solidVals = [22, 86, 36, 18, 56, 74, 58, 72, 48, 80, 62, 76];
+    const outlineVals = [44, 62, 78, 52, 44, 74, 88, 54, 66, 58, 84, 68];
+    new Chart($("#ch-profit"), {
+      type: "bar",
+      data: {
+        labels: months,
+        datasets: [
+          {
+            label: "Revenue ($k)",
+            data: solidVals,
+            backgroundColor: "#1C1917",
+            hoverBackgroundColor: "#C2410C",
+            borderColor: "#1C1917",
+            borderWidth: 1.5,
+            borderRadius: 2,
+            barPercentage: 0.85,
+            categoryPercentage: 0.72,
+          },
+          {
+            label: "Target ($k)",
+            data: outlineVals,
+            backgroundColor: "#FFFFFF",
+            hoverBackgroundColor: "#FFEDD5",
+            borderColor: "#1C1917",
+            borderWidth: 1.5,
+            borderRadius: 2,
+            barPercentage: 0.85,
+            categoryPercentage: 0.72,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: "#F0EEEB" }, border: { color: "#D6D3D1" } },
+          y: {
+            beginAtZero: true,
+            max: 100,
+            grid: { color: "#F0EEEB" },
+            border: { color: "#D6D3D1" },
+            ticks: { callback: (v) => `${v}k` },
+          },
+        },
+      },
+    });
+  }
+
+  if ($("#ch-orders-curve") && typeof Chart !== "undefined") {
+    const ctx = $("#ch-orders-curve").getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 0, 120);
+    grad.addColorStop(0, "rgba(194, 65, 12, 0.22)");
+    grad.addColorStop(1, "rgba(194, 65, 12, 0)");
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        datasets: [
+          {
+            label: "Orders",
+            data: [1420, 1360, 1680, 1920, 1780, 2345, 2050, 2410],
+            borderColor: "#C2410C",
+            backgroundColor: grad,
+            fill: true,
+            tension: 0.42,
+            borderWidth: 2.5,
+            pointRadius: [0, 0, 0, 0, 0, 5, 0, 0],
+            pointBackgroundColor: "#C2410C",
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 2,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, border: { display: false } },
+          y: { display: false, beginAtZero: false },
+        },
+      },
+    });
+  }
+
+  /* Light / Dark Theme Toggle (persisted in localStorage) */
+  function applyTheme(mode) {
+    const isDark = mode === "dark";
+    document.body.classList.toggle("dark", isDark);
+    const icon = $("#theme-icon");
+    if (icon) icon.className = isDark ? "bi bi-sun" : "bi bi-moon-stars";
+  }
+  applyTheme(localStorage.getItem("supportly-theme") || "light");
+  $("#theme-toggle")?.addEventListener("click", () => {
+    const next = document.body.classList.contains("dark") ? "light" : "dark";
+    localStorage.setItem("supportly-theme", next);
+    applyTheme(next);
+  });
+
+  /* Click any dashboard card to highlight/change its color */
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("button, a, input, select, textarea")) return;
+    const card = e.target.closest("#sec-overview .card-x");
+    if (!card) return;
+    const wasSelected = card.classList.contains("card-selected");
+    $$("#sec-overview .card-x.card-selected").forEach((c) => c.classList.remove("card-selected"));
+    if (!wasSelected) card.classList.add("card-selected");
+  });
 
   renderInbox();
   show(location.hash.slice(1) || "overview");

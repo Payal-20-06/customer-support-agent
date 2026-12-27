@@ -1846,3 +1846,332 @@ body.dash {
 .mini-bars .mb-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 0.25rem; }
 .mini-bars .mb-fill { width: 100%; max-width: 18px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #e11d48, #fb7185); transition: height 0.3s var(--ease); }
 .mini-bars small { font-size: 0.65rem; color: var(--muted); }
+
+
+/* Minimal Map + Donut + Revenue vs Loss */
+.dash-map { height: 270px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); z-index: 1; }
+.dash-map .leaflet-tile-pane { filter: grayscale(100%) contrast(95%) brightness(102%); }
+.donut-wrap { position: relative; height: 215px; display: grid; place-items: center; }
+.donut-center { position: absolute; text-align: center; pointer-events: none; }
+.donut-center strong { display: block; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; color: #111827; }
+.donut-center span { font-size: 0.72rem; color: var(--muted); }
+.dot-sm { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 0.35rem; }
+
+
+/* Rexora-style Overview polish */
+.rx-big { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; color: #111827; line-height: 1.1; }
+.rx-lime { display: inline-flex; align-items: center; background: #BEF264; color: #1A2E05; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; }
+.rx-ch-icon { width: 32px; height: 32px; border-radius: 9px; background: #F3F4F6; color: #111827; display: grid; place-items: center; font-size: 0.95rem; }
+.rx-prod-list { display: flex; flex-direction: column; gap: 0.65rem; }
+.rx-prod-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.65rem; border-radius: 12px; border: 1px solid #F1F5F9; background: #FAFAFB; transition: background 0.15s; }
+.rx-prod-item:hover { background: #F3F4F6; }
+.rx-prod-ico { width: 38px; height: 38px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E5E7EB; display: grid; place-items: center; color: #111827; font-size: 1rem; flex-shrink: 0; }
+.rx-pill { font-size: 0.74rem; font-weight: 500; color: #374151; background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 999px; padding: 0.25rem 0.75rem; }
+.rx-world-wrap { position: relative; background: #FAFAFB; border: 1px solid #F1F5F9; border-radius: 14px; padding: 0.5rem; min-height: 225px; display: grid; place-items: center; overflow: hidden; }
+.rx-world-svg { width: 100%; height: auto; max-height: 215px; }
+.rx-pin { position: absolute; display: inline-flex; align-items: center; gap: 0.45rem; background: #17181A; color: #FFFFFF; padding: 0.32rem 0.6rem; border-radius: 9px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2); font-size: 0.7rem; line-height: 1.15; }
+.rx-pin small { display: block; color: #9CA3AF; font-size: 0.62rem; }
+.rx-pin strong { font-size: 0.74rem; font-weight: 600; }
+.rx-pin-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+
+/* Compact card sizing */
+.content { padding: 1.15rem 1.25rem 2rem; }
+.card-x { padding: 0.85rem 1rem; border-radius: 12px; }
+.card-x-head { margin-bottom: 0.65rem; }
+#stats .card-x { padding: 0.7rem 0.85rem !important; border-radius: 12px !important; }
+#stats .stat-icon { width: 34px !important; height: 34px !important; font-size: 0.95rem !important; border-radius: 9px !important; }
+#stats .stat-value { font-size: 1.3rem !important; margin: 0.1rem 0 0 !important; }
+.ops-toolbar { padding: 0.55rem 0.85rem; border-radius: 12px; }
+.rx-big { font-size: 1.38rem; }
+.chart-box { height: 165px !important; }
+.rx-prod-list { gap: 0.4rem; }
+.rx-prod-item { padding: 0.38rem 0.55rem; border-radius: 9px; }
+.rx-prod-ico { width: 30px; height: 30px; font-size: 0.85rem; }
+.rx-world-wrap { min-height: 160px; padding: 0.35rem; }
+.rx-world-svg { max-height: 155px; }
+.rx-pin { padding: 0.22rem 0.45rem; font-size: 0.64rem; }
+
+
+/* Further compact Bar Chart, Chat/Conversations, and Recent Activity + Smooth Animations */
+.chart-box { height: 135px !important; }
+[data-conv-table="recent"] .table-x th,
+[data-conv-table="recent"] .table-x td { padding: 0.42rem 0.5rem; font-size: 0.78rem; }
+[data-conv-table="recent"] .toolbar { margin-bottom: 0.5rem !important; }
+.inbox { max-height: 460px; }
+.activity { max-height: 215px; overflow-y: auto; padding-right: 0.25rem; }
+.activity li { padding: 0.38rem 0; font-size: 0.78rem; }
+
+@keyframes dashFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pinPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(139, 92, 246, 0); }
+}
+
+.dash-section.active .card-x,
+.dash-section.active .ops-toolbar {
+  animation: dashFadeUp 0.38s var(--ease) both;
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
+}
+.dash-section.active .card-x:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+  border-color: #cbd5e1;
+}
+.rx-pin {
+  transition: transform 0.2s var(--ease);
+}
+.rx-pin:hover {
+  transform: scale(1.06);
+}
+.rx-pin-dot {
+  animation: pinPulse 2.2s infinite;
+}
+.rx-prod-item {
+  transition: transform 0.18s var(--ease), background 0.18s var(--ease);
+}
+.rx-prod-item:hover {
+  transform: translateX(3px);
+}
+
+
+/* Professional Font Pairing (#04): DM Serif Display (Headings) + Manrope (Body & UI) */
+body.dash,
+body.dash button,
+body.dash input,
+body.dash select,
+body.dash table {
+  font-family: 'Manrope', system-ui, -apple-system, sans-serif !important;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+body.dash h1,
+body.dash h2,
+.sb-brand {
+  font-family: 'DM Serif Display', Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+}
+.rx-big,
+#stats .stat-value {
+  font-family: 'Manrope', system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em;
+}
+
+.btn,
+.sb-nav a,
+.order-card,
+.rx-prod-item,
+.rx-pin,
+.order-tabs button {
+  transition: transform 0.14s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+.btn:active,
+.sb-nav a:active,
+.order-card:active,
+.rx-prod-item:active,
+.rx-pin:active,
+.order-tabs button:active {
+  transform: scale(0.96) !important;
+}
+.btn:focus-visible,
+.sb-nav a:focus-visible,
+.order-card:focus-visible {
+  outline: 2px solid #111827;
+  outline-offset: 2px;
+}
+
+
+/* Single-viewport 100vh Overview fit + Click-to-change-color cards */
+@media (min-width: 1200px) {
+  .topbar { height: 50px !important; }
+  .content { padding: 0.65rem 1rem 0.65rem !important; }
+  #sec-overview .mb-3 { margin-bottom: 0.55rem !important; }
+  #sec-overview .row.g-3 { --bs-gutter-x: 0.6rem; --bs-gutter-y: 0.6rem; }
+  .hero-title-wrap { flex: 0 0 215px; }
+  .hero-title-wrap h1 { font-size: 1.2rem; margin-bottom: 0.25rem; }
+  .hero-title-wrap .mt-2 { margin-top: 0.25rem !important; }
+  .range-select { height: 30px !important; font-size: 0.75rem !important; padding: 0.15rem 1.8rem 0.15rem 0.6rem; }
+  #stats .card-x { padding: 0.5rem 0.7rem !important; }
+  #stats .stat-value { font-size: 1.15rem !important; }
+  .ops-toolbar { padding: 0.38rem 0.75rem !important; }
+  .ops-badge { width: 30px; height: 30px; font-size: 0.85rem; }
+  .queue-pill-select, .btn-coral, #export { height: 30px !important; font-size: 0.74rem !important; padding-top: 0 !important; padding-bottom: 0 !important; display: inline-flex; align-items: center; }
+  #sec-overview .card-x { padding: 0.65rem 0.85rem !important; }
+  #sec-overview .chart-box { height: 128px !important; }
+  #sec-overview #ch-orders-curve { max-height: 82px !important; }
+  #sec-overview .rx-big { font-size: 1.25rem !important; }
+  #sec-overview .rx-prod-list { gap: 0.28rem !important; }
+  #sec-overview .rx-prod-item { padding: 0.28rem 0.5rem !important; }
+  #sec-overview .rx-prod-ico { width: 26px !important; height: 26px !important; font-size: 0.78rem !important; }
+  #sec-overview .rx-world-wrap { min-height: 130px !important; }
+  #sec-overview .rx-world-svg { max-height: 126px !important; }
+}
+
+.card-x { cursor: pointer; }
+.card-x.card-selected,
+#stats .card-x.card-selected {
+  background: #17181A !important;
+  color: #FFFFFF !important;
+  border-color: #17181A !important;
+  box-shadow: 0 10px 26px rgba(17, 24, 39, 0.22) !important;
+}
+.card-x.card-selected .text-muted,
+.card-x.card-selected p,
+.card-x.card-selected small,
+.card-x.card-selected .stat-label {
+  color: #9CA3AF !important;
+}
+.card-x.card-selected h2,
+.card-x.card-selected strong,
+.card-x.card-selected .rx-big,
+.card-x.card-selected .stat-value {
+  color: #FFFFFF !important;
+}
+.card-x.card-selected .rx-prod-item {
+  background: #23252A !important;
+  border-color: #2E3138 !important;
+  color: #FFFFFF !important;
+}
+.card-x.card-selected .rx-ch-icon,
+.card-x.card-selected .rx-prod-ico {
+  background: #23252A !important;
+  border-color: #374151 !important;
+  color: #FFFFFF !important;
+}
+.card-x.card-selected .rx-pill {
+  background: #23252A !important;
+  border-color: #374151 !important;
+  color: #E5E7EB !important;
+}
+.card-x.card-selected .rx-world-wrap {
+  background: #23252A !important;
+  border-color: #2E3138 !important;
+}
+
+
+/* Warm Editorial Palette aligned with main Supportly AI website (zero generic blue/purple) */
+:root {
+  --bg: #F7F5F2;
+  --surface: #FFFFFF;
+  --border: #E7E5E4;
+  --text: #1C1917;
+  --muted: #78716C;
+  --indigo: #1C1917;
+  --violet: #C2410C;
+  --indigo-soft: #F5F5F4;
+  --green: #3F6212;
+  --green-soft: #ECFCCB;
+  --amber: #B45309;
+  --amber-soft: #FEF3C7;
+  --red: #B91C1C;
+  --red-soft: #FEE2E2;
+  --blue: #C2410C;
+  --blue-soft: #FFEDD5;
+}
+body.dash { background: #F7F5F2 !important; color: #1C1917 !important; }
+.avatar-indigo { background: #1C1917 !important; color: #FAF9F6 !important; }
+.tone-indigo { background: #F5F5F4 !important; color: #1C1917 !important; }
+.tone-green { background: #ECFCCB !important; color: #3F6212 !important; }
+.tone-amber { background: #FEF3C7 !important; color: #B45309 !important; }
+.tone-blue { background: #FFEDD5 !important; color: #C2410C !important; }
+.btn-coral { background: #C2410C !important; color: #FFFFFF !important; }
+.btn-coral:hover { background: #9A3412 !important; color: #FFFFFF !important; }
+.rx-lime { background: #ECFCCB !important; color: #3F6212 !important; }
+.date-pill { background: #1C1917 !important; }
+.sb-nav a.active { background: #1C1917 !important; color: #FFFFFF !important; }
+.sb-nav a.active i { color: #FFFFFF !important; }
+.sb-count { background: #C2410C !important; }
+.card-x.card-selected, #stats .card-x.card-selected { background: #1C1917 !important; border-color: #1C1917 !important; }
+
+
+/* Warm Obsidian Dark Theme */
+body.dash.dark {
+  --bg: #0F0E0D;
+  --surface: #1A1816;
+  --border: #292524;
+  --text: #F5F5F4;
+  --muted: #A8A29E;
+  --navy: #141210;
+  --navy-2: #24211E;
+  --navy-line: #292524;
+  --navy-text: #A8A29E;
+  background: #0F0E0D !important;
+  color: #F5F5F4 !important;
+}
+body.dash.dark .sidebar,
+body.dash.dark .topbar {
+  background: #141210 !important;
+  border-color: #292524 !important;
+}
+body.dash.dark .card-x,
+body.dash.dark #stats .card-x,
+body.dash.dark .ops-toolbar,
+body.dash.dark .order-card,
+body.dash.dark .ship-detail,
+body.dash.dark .dropdown-menu,
+body.dash.dark .modal-content,
+body.dash.dark .offcanvas {
+  background: #1A1816 !important;
+  border-color: #292524 !important;
+  color: #F5F5F4 !important;
+}
+body.dash.dark .rx-big,
+body.dash.dark h1,
+body.dash.dark h2,
+body.dash.dark h5,
+body.dash.dark strong,
+body.dash.dark .stat-value,
+body.dash.dark .order-id,
+body.dash.dark .order-val,
+body.dash.dark .sb-brand {
+  color: #F5F5F4 !important;
+}
+body.dash.dark .text-muted,
+body.dash.dark .stat-label,
+body.dash.dark .card-x-head p,
+body.dash.dark .order-meta {
+  color: #A8A29E !important;
+}
+body.dash.dark .top-search input,
+body.dash.dark .form-control,
+body.dash.dark .form-select,
+body.dash.dark .btn-icon,
+body.dash.dark .btn-soft,
+body.dash.dark .rx-pill,
+body.dash.dark .rx-prod-item,
+body.dash.dark .rx-prod-ico,
+body.dash.dark .rx-ch-icon,
+body.dash.dark .rx-world-wrap,
+body.dash.dark .ship-kpi {
+  background: #24211E !important;
+  border-color: #322D29 !important;
+  color: #F5F5F4 !important;
+}
+body.dash.dark .btn-outline-dark {
+  color: #F5F5F4 !important;
+  border-color: #44403C !important;
+}
+body.dash.dark .btn-outline-dark:hover {
+  background: #292524 !important;
+}
+body.dash.dark .sb-nav a.active {
+  background: #C2410C !important;
+  color: #FFFFFF !important;
+}
+body.dash.dark .table-x,
+body.dash.dark .table-x th,
+body.dash.dark .table-x td {
+  background: transparent !important;
+  color: #E7E5E4 !important;
+  border-color: #292524 !important;
+}
+body.dash.dark .card-x.card-selected,
+body.dash.dark #stats .card-x.card-selected {
+  background: #261B15 !important;
+  border-color: #C2410C !important;
+}

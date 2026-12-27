@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="/static/img/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link
@@ -20,6 +20,10 @@
     />
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       rel="stylesheet"
     />
     <link href="/static/css/dashboard.css" rel="stylesheet" />
@@ -48,19 +52,6 @@
         >
         <a href="#products" data-section="products"
           ><i class="bi bi-bag"></i>Products</a
-        >
-        <p class="sb-label">Intelligence</p>
-        <a href="#knowledge" data-section="knowledge"
-          ><i class="bi bi-journal-text"></i>Knowledge Base</a
-        >
-        <a href="#agent" data-section="agent"
-          ><i class="bi bi-cpu"></i>AI Agent</a
-        >
-        <a href="#analytics" data-section="analytics"
-          ><i class="bi bi-bar-chart-line"></i>Analytics</a
-        >
-        <a href="#settings" data-section="settings"
-          ><i class="bi bi-gear"></i>Settings</a
         >
       </nav>
       <div class="sb-profile">
@@ -114,6 +105,15 @@
           >
             <span class="dot"></span><span class="label">AI Agent Online</span>
           </button>
+          <button
+            class="btn btn-icon"
+            id="theme-toggle"
+            type="button"
+            title="Toggle light / dark theme"
+            aria-label="Toggle theme"
+          >
+            <i class="bi bi-moon-stars" id="theme-icon"></i>
+          </button>
           <div class="dropdown">
             <button
               class="btn btn-icon position-relative"
@@ -160,6 +160,22 @@
                   href="#settings"
                   data-section="settings"
                   ><i class="bi bi-gear me-2"></i>Settings</a
+                >
+              </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="#knowledge"
+                  data-section="knowledge"
+                  ><i class="bi bi-journal-text me-2"></i>Knowledge Base</a
+                >
+              </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="#agent"
+                  data-section="agent"
+                  ><i class="bi bi-cpu me-2"></i>AI Agent</a
                 >
               </li>
               <li><hr class="dropdown-divider" /></li>
@@ -222,179 +238,114 @@
             </div>
           </div>
 
-          <!-- 3-Column Bento Workspace -->
-          <div class="row g-3 mb-3 align-items-stretch">
-            <!-- Left: Selectable Queue Cards -->
-            <div class="col-xl-4">
-              <div class="queue-stack" id="overview-queue"></div>
-            </div>
-
-            <!-- Center: Active Case Route + Specs + Status Timeline -->
-            <div class="col-xl-4 d-flex flex-column gap-3">
-              <div class="card-x route-visual" id="overview-route"></div>
-              <div class="card-x" id="overview-specs"></div>
-              <div class="card-x flex-grow-1" id="overview-timeline"></div>
-            </div>
-
-            <!-- Right: AI Engine Health + Handler Stats + Volume Per Day -->
-            <div class="col-xl-4 d-flex flex-column gap-3">
-              <div class="card-x ai-engine-card">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="engine-dot"></span>
-                    <strong>Supportly AI Engine</strong>
+          <!-- Rexora-Style Middle Row: Total Profit Overview + Top Products -->
+          <div class="row g-3 mb-3">
+            <div class="col-xl-8">
+              <div class="card-x h-100">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                  <div>
+                    <div class="small text-muted fw-medium">Total Profit Overview</div>
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                      <span class="rx-big">$98,643.24</span>
+                      <span class="rx-lime">+8.4% ↗</span>
+                    </div>
                   </div>
-                  <span class="chip">CSAT <span id="csat-pill">94%</span></span>
-                </div>
-                <div class="row g-2 align-items-center mt-1">
-                  <div class="col-6">
-                    <div class="engine-metric"><small>Avg Latency</small><strong id="engine-rt">2.1s</strong></div>
-                    <div class="engine-metric"><small>RAG Grounding</small><strong>96.8%</strong></div>
-                    <div class="engine-metric mb-0"><small>Guardrails</small><strong>Active</strong></div>
-                  </div>
-                  <div class="col-6">
-                    <div class="engine-visual">
-                      <img src="/static/img/logo.png" alt="Supportly AI" />
-                      <span>Supervisor MCP</span>
+                  <div class="d-flex align-items-center gap-3 small">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="rx-ch-icon"><i class="bi bi-robot"></i></span>
+                      <div><div class="text-muted" style="font-size:.7rem">AI Resolved</div><strong>1,092 Orders</strong></div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="rx-ch-icon"><i class="bi bi-bag-check"></i></span>
+                      <div><div class="text-muted" style="font-size:.7rem">Direct Sales</div><strong>400 Payments</strong></div>
                     </div>
                   </div>
                 </div>
+                <div class="chart-box" style="height:230px"><canvas id="ch-profit"></canvas></div>
               </div>
+            </div>
+            <div class="col-xl-4">
+              <div class="card-x h-100">
+                <div class="card-x-head">
+                  <div>
+                    <h2>Top Products</h2>
+                    <p>Best-performing catalog items</p>
+                  </div>
+                  <a href="#products" data-section="products" class="text-muted small text-decoration-none"><i class="bi bi-three-dots"></i></a>
+                </div>
+                <div class="rx-prod-list" id="rx-top-products"></div>
+              </div>
+            </div>
+          </div>
 
-              <div class="card-x flex-grow-1 d-flex flex-column justify-content-between">
+          <!-- Rexora-Style Bottom Row: Customer Orders + Sales by Countries -->
+          <div class="row g-3 mb-3">
+            <div class="col-xl-4">
+              <div class="card-x h-100 d-flex flex-column justify-content-between">
                 <div>
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h2 class="mb-0">Handler Statistics</h2>
-                    <a href="#analytics" data-section="analytics" class="text-muted small text-decoration-none"><i class="bi bi-three-dots"></i></a>
-                  </div>
-                  <div class="seg-bar" id="handler-seg-bar"></div>
-                  <div class="seg-legend" id="handler-seg-legend"></div>
-                </div>
-
-                <div class="mt-3 pt-3 border-top">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h2 class="mb-0">Volume Per Day</h2>
-                    <div class="mini-seg" id="vol-period">
-                      <button type="button" class="on" data-p="W">W</button>
-                      <button type="button" data-p="M">M</button>
-                      <button type="button" data-p="6M">6M</button>
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <h2>Customer Orders</h2>
+                      <p class="small text-muted mb-2">1 Jan – 12 Dec 2026</p>
                     </div>
+                    <a href="#orders" data-section="orders" class="text-muted small text-decoration-none"><i class="bi bi-three-dots"></i></a>
                   </div>
-                  <div class="mini-bars" id="overview-mini-bars"></div>
+                  <div class="rx-big mb-2">45,637</div>
+                  <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="rx-lime">+9.4% ↗</span>
+                    <span class="small text-muted">+245 this week</span>
+                  </div>
                 </div>
+                <div style="height:135px"><canvas id="ch-orders-curve"></canvas></div>
               </div>
             </div>
-          </div>
-          <div class="focus">
-            <article class="focus-main" id="focus"></article>
-            <aside class="brief" id="brief"></aside>
-          </div>
-          <div class="row g-3 mb-3">
-            <div class="col-xl-8">
-              <div class="card-x h-100">
-                <div class="card-x-head">
-                  <div>
-                    <h2>Conversation Volume</h2>
-                    <p>Incoming conversations over time</p>
-                  </div>
-                  <div class="legend">
-                    <span><i style="background: #5b3df5"></i>This period</span
-                    ><span><i style="background: #cbd5e1"></i>Previous</span>
-                  </div>
-                </div>
-                <div class="chart-box"><canvas id="ch-volume"></canvas></div>
-              </div>
-            </div>
-            <div class="col-xl-4">
-              <div class="card-x h-100">
-                <div class="card-x-head">
-                  <div>
-                    <h2>Resolution Rate</h2>
-                    <p>Resolved without a human</p>
-                  </div>
-                </div>
-                <div class="gauge">
-                  <canvas id="ch-rate"></canvas>
-                  <div class="gauge-label">
-                    <strong id="rate-value">—</strong><span>AI resolution</span>
-                  </div>
-                </div>
-                <div class="row text-center g-0 mt-2" id="rate-split"></div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-3 mb-3">
-            <div class="col-xl-8">
-              <div class="card-x h-100">
-                <div class="card-x-head">
-                  <div>
-                    <h2>AI vs Human Resolution</h2>
-                    <p>Resolved conversations by handler</p>
-                  </div>
-                  <div class="legend">
-                    <span><i style="background: #5b3df5"></i>AI Agent</span
-                    ><span><i style="background: #f59e0b"></i>Human</span>
-                  </div>
-                </div>
-                <div class="chart-box"><canvas id="ch-split"></canvas></div>
-              </div>
-            </div>
-            <div class="col-xl-4">
-              <div class="card-x h-100">
-                <div class="card-x-head">
-                  <div>
-                    <h2>Quick Actions</h2>
-                    <p>Jump to common tasks</p>
-                  </div>
-                </div>
-                <div class="quick-grid">
-                  <button class="quick" data-section="conversations">
-                    <i class="bi bi-chat-left-text"></i>View Conversations
-                  </button>
-                  <button class="quick" data-section="knowledge">
-                    <i class="bi bi-journal-text"></i>Manage Knowledge Base
-                  </button>
-                  <button class="quick" data-section="agent">
-                    <i class="bi bi-sliders"></i>Configure AI Agent
-                  </button>
-                  <button
-                    class="quick"
-                    data-section="inbox"
-                    data-filter="Escalated"
-                  >
-                    <i class="bi bi-exclamation-octagon"></i>Review Escalations
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-3">
             <div class="col-xl-8">
               <div class="card-x h-100">
                 <div class="card-x-head flex-wrap gap-2">
                   <div>
-                    <h2>Recent Conversations</h2>
-                    <p>Latest customer conversations across channels</p>
+                    <h2>Sales by Countries</h2>
+                    <p>Keep track of all regional orders here</p>
                   </div>
-                  <a
-                    href="#conversations"
-                    data-section="conversations"
-                    class="btn btn-sm btn-soft"
-                    >View all</a
-                  >
-                </div>
-                <div data-conv-table="recent"></div>
-              </div>
-            </div>
-            <div class="col-xl-4">
-              <div class="card-x h-100">
-                <div class="card-x-head">
-                  <div>
-                    <h2>Recent Activity</h2>
-                    <p>Live events from the agent</p>
+                  <div class="d-flex gap-2">
+                    <span class="rx-pill">All Products</span>
+                    <span class="rx-pill">Top Countries</span>
                   </div>
                 </div>
-                <ul class="activity" id="activity"></ul>
+                <div class="row g-3 align-items-center">
+                  <div class="col-md-4">
+                    <div class="mb-3">
+                      <div class="small text-muted">Top Performing Country</div>
+                      <div class="fs-5 fw-bold">$120,000</div>
+                      <div class="text-muted" style="font-size:.72rem">United States</div>
+                    </div>
+                    <div class="mb-3">
+                      <div class="small text-muted">Revenue Growth</div>
+                      <div class="fs-5 fw-bold text-success">+34%</div>
+                      <div class="text-muted" style="font-size:.72rem">United States &amp; Canada</div>
+                    </div>
+                    <div>
+                      <div class="small text-muted">Period</div>
+                      <div class="fs-6 fw-bold">12 Months</div>
+                    </div>
+                  </div>
+                  <div class="col-md-8">
+                    <div class="rx-world-wrap">
+                      <svg viewBox="0 0 600 290" class="rx-world-svg" aria-label="Sales by Countries Map">
+                        <!-- Stylized minimal world continents in warm editorial tones -->
+                        <path d="M52,65 L148,55 L178,92 L152,135 L110,142 L78,118 Z" fill="#C2410C" opacity="0.82"/>
+                        <path d="M135,165 L182,162 L198,215 L170,262 L145,235 Z" fill="#D97706" opacity="0.72"/>
+                        <path d="M258,52 L338,48 L352,98 L295,112 L262,92 Z" fill="#E7E5E4"/>
+                        <path d="M268,122 L345,118 L358,195 L312,238 L272,188 Z" fill="#E7E5E4"/>
+                        <path d="M358,62 L498,58 L522,128 L462,155 L385,142 L356,105 Z" fill="#D6D3D1"/>
+                        <path d="M462,182 L535,178 L545,232 L485,238 Z" fill="#E7E5E4"/>
+                      </svg>
+                      <div class="rx-pin" style="top:34%;left:18%"><span class="rx-pin-dot" style="background:#C2410C"></span><div><small>United States</small><strong>$1,245,680</strong></div></div>
+                      <div class="rx-pin" style="top:16%;left:52%"><span class="rx-pin-dot" style="background:#65A30D"></span><div><small>Finland</small><strong>$312,450</strong></div></div>
+                      <div class="rx-pin" style="top:65%;left:26%"><span class="rx-pin-dot" style="background:#D97706"></span><div><small>Brazil</small><strong>$684,320</strong></div></div>
+                      <div class="rx-pin" style="top:46%;left:68%"><span class="rx-pin-dot" style="background:#EA580C"></span><div><small>India</small><strong>$158,970</strong></div></div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -606,62 +557,23 @@ Hi! I'm Supportly, your AI assistant. How can I help with your order today?</tex
           </form>
         </section>
 
-        <!-- Analytics -->
-        <section class="dash-section" id="sec-analytics">
-          <div class="page-head">
-            <div>
-              <h1>Analytics</h1>
-              <p>Quality and volume trends for the last 30 days.</p>
-            </div>
-          </div>
-          <div class="row g-3">
-            <div class="col-xl-8">
-              <div class="card-x h-100">
-                <div class="card-x-head">
-                  <div>
-                    <h2>Weekly Performance</h2>
-                    <p>Resolution activity across the current week</p>
-                  </div>
-                  <span class="chip">Interactive</span>
-                </div>
-                <div class="native-bars" id="weekly-performance" aria-label="Weekly resolution activity">
-                  <button type="button" data-value="168" data-day="Monday"><span style="height:68%"></span><small>Mon</small></button>
-                  <button type="button" data-value="192" data-day="Tuesday"><span style="height:78%"></span><small>Tue</small></button>
-                  <button type="button" data-value="205" data-day="Wednesday"><span style="height:84%"></span><small>Wed</small></button>
-                  <button type="button" data-value="187" data-day="Thursday"><span style="height:76%"></span><small>Thu</small></button>
-                  <button type="button" data-value="221" data-day="Friday"><span style="height:92%"></span><small>Fri</small></button>
-                  <button type="button" data-value="164" data-day="Saturday"><span style="height:64%"></span><small>Sat</small></button>
-                  <button type="button" data-value="147" data-day="Sunday"><span style="height:58%"></span><small>Sun</small></button>
-                </div>
-                <div class="native-chart-detail" id="weekly-detail">Select a day to inspect volume</div>
-              </div>
-            </div>
-            <div class="col-xl-4">
-              <div class="card-x h-100">
-                <div class="card-x-head">
-                  <div>
-                    <h2>Conversation Mix</h2>
-                    <p>Share by topic</p>
-                  </div>
-                </div>
-                <div class="category-bars">
-                  <button type="button" data-category="Order Status"><span><i style="width:34%;--category:#5b3df5"></i></span><strong>34%</strong><small>Order Status</small></button>
-                  <button type="button" data-category="Returns"><span><i style="width:22%;--category:#ec4899"></i></span><strong>22%</strong><small>Returns</small></button>
-                  <button type="button" data-category="Shipping"><span><i style="width:18%;--category:#3b82f6"></i></span><strong>18%</strong><small>Shipping</small></button>
-                  <button type="button" data-category="Product"><span><i style="width:15%;--category:#10b981"></i></span><strong>15%</strong><small>Product</small></button>
-                  <button type="button" data-category="Billing"><span><i style="width:11%;--category:#f59e0b"></i></span><strong>11%</strong><small>Billing</small></button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <!-- Settings -->
         <section class="dash-section" id="sec-settings">
           <div class="page-head">
             <div>
               <h1>Settings</h1>
-              <p>Manage your profile and notification preferences.</p>
+              <p>Manage your profile, knowledge base, and AI agent settings.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-accent rounded-pill px-3" data-section="settings">
+                <i class="bi bi-gear me-1"></i>General
+              </button>
+              <button type="button" class="btn btn-soft rounded-pill px-3" data-section="knowledge">
+                <i class="bi bi-journal-text me-1"></i>Knowledge Base
+              </button>
+              <button type="button" class="btn btn-soft rounded-pill px-3" data-section="agent">
+                <i class="bi bi-cpu me-1"></i>AI Agent
+              </button>
             </div>
           </div>
           <form class="card-x" id="settings-form" style="max-width: 720px">
@@ -856,6 +768,7 @@ Hi! I'm Supportly, your AI assistant. How can I help with your order today?</tex
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="/static/js/dashboard_data.js"></script>
     <script src="/static/js/dashboard.js"></script>
   </body>

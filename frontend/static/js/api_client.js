@@ -17,10 +17,9 @@ const API_CONFIG = {
   /* Map tiles. CARTO Positron now needs a CARTO Basemaps key; until one is configured,
      OSM tiles are rendered monochrome warm-gray to match. */
   MAP_TILES: {
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
-    monochrome: true,
-    // Positron: url 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png' + your CARTO key, monochrome: false
+    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    monochrome: false,
   },
 };
 
