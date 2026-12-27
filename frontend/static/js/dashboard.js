@@ -124,45 +124,40 @@
     },
     {
       key: "rt",
-      label: "Resolved Today",
+      label: "Avg Response",
       icon: "bi-lightning-charge",
       tone: "blue",
       color: "#3B82F6",
       series: "previous",
       goodUp: false,
     },
-    {
-      key: "csat",
-      label: "Customer Satisfaction",
-      icon: "bi-heart",
-      tone: "pink",
-      color: "#EC4899",
-      series: "ai",
-      goodUp: true,
-    },
   ];
-  function spark(values, color) {
-    const max = Math.max(...values),
-      min = Math.min(...values),
-      w = 96,
-      hgt = 34;
-    const pts = values
-      .map(
-        (v, i) =>
-          `${(i / (values.length - 1)) * w},${hgt - 3 - ((v - min) / (max - min || 1)) * (hgt - 6)}`,
-      )
-      .join(" ");
-    return `<svg class="spark" viewBox="0 0 ${w} ${hgt}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  }
   function renderStats(r) {
     const R = D.ranges[r];
+    if ($("#today-pill")) {
+      $("#today-pill").textContent = new Date().toLocaleDateString("en-US", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+    }
+    if ($("#csat-pill")) $("#csat-pill").textContent = R.stats.csat;
+    if ($("#engine-rt")) $("#engine-rt").textContent = R.stats.rt;
     $("#stats").innerHTML = STAT_DEFS.map((s, i) => {
-      const ch = R.stats.ch[i],
+      const ch = R.stats.ch[i] ?? 0,
         good = ch >= 0 === s.goodUp;
-      return `<div class="col-sm-6 col-xl-3"><div class="card-x stat" style="animation-delay:${i * 70}ms">
-        <div class="d-flex justify-content-between align-items-start"><span class="stat-label">${s.label}</span><span class="stat-icon tone-${s.tone}"><i class="bi ${s.icon}"></i></span></div>
-        <div class="d-flex justify-content-between align-items-center gap-2"><div class="stat-value">${R.stats[s.key]}</div>${spark(R[s.series], s.color)}</div>
-        <span class="delta ${good ? "up" : "down"}"><i class="bi bi-arrow-${ch >= 0 ? "up" : "down"}-right"></i>${Math.abs(ch)}%</span> <small class="text-muted ms-1">vs previous</small></div></div>`;
+      return `<div class="col-sm-6 col-xl-3"><div class="card-x stat" style="animation-delay:${i * 60}ms">
+        <div class="d-flex align-items-center gap-3">
+          <span class="stat-icon tone-${s.tone}"><i class="bi ${s.icon}"></i></span>
+          <div class="min-w-0 flex-grow-1">
+            <div class="stat-label">${s.label}</div>
+            <div class="d-flex justify-content-between align-items-baseline gap-2">
+              <div class="stat-value">${R.stats[s.key]}</div>
+              <span class="delta ${good ? "up" : "down"}">${ch >= 0 ? "+" : "-"}${Math.abs(ch)}% <i class="bi bi-arrow-${ch >= 0 ? "up" : "down"}-right"></i></span>
+            </div>
+          </div>
+        </div></div></div>`;
     }).join("");
   }
 
@@ -930,6 +925,119 @@
   });
   renderBoard();
   renderBrief();
+
+  /* ---------- 3-Column Bento Workspace ---------- */
+  let selectedQueueId = D.conversations[1]?.id || D.conversations[0]?.id;
+  const MINI_SERIES = {
+    W: [68, 74, 82, 76, 94, 62, 55],
+    M: [60, 72, 65, 88, 79, 91, 84],
+    "6M": [52, 61, 69, 77, 85, 92, 96],
+  };
+
+  function renderBentoQueue() {
+    if (!$("#overview-queue")) return;
+    const filter = $("#queue-filter")?.value || "active";
+    const list = D.conversations
+      .filter((c) => {
+        if (filter === "active") return c.status !== "Resolved";
+        if (filter === "all") return true;
+        return c.status === filter;
+      })
+      .slice(0, 4);
+
+    if (!list.some((c) => c.id === selectedQueueId)) selectedQueueId = list[0]?.id;
+
+    $("#overview-queue").innerHTML =
+      list
+        .map(
+          (c) => `
+      <div class="q-card ${c.id === selectedQueueId ? "active" : ""}" data-qpick="${c.id}">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="q-card-id">ID: #${c.id}-${c.channel.slice(0, 2).toUpperCase()}</span>
+          <small class="text-muted">${esc(c.time)}</small>
+        </div>
+        <div class="d-flex gap-1 mb-2">${badge(c.status)} <span class="cat">${esc(c.category)}</span></div>
+        <div class="small fw-medium text-truncate mb-2">${esc(c.subject)}</div>
+        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+          <div class="d-flex align-items-center gap-2">
+            ${avatar(c.assigned === "AI Agent" ? "AI" : c.assigned, "avatar-sm")}
+            <div><small class="text-muted d-block" style="font-size:.66rem">Handler</small><span class="small fw-semibold">${esc(c.assigned)}</span></div>
+          </div>
+          <div class="q-actions">
+            <button type="button" class="q-act-btn" data-view="${c.id}" title="Inspect thread"><i class="bi bi-chat-dots"></i></button>
+            <button type="button" class="q-act-btn" data-act="resolve" data-id="${c.id}" title="Mark resolved"><i class="bi bi-check2"></i></button>
+          </div>
+        </div>
+      </div>`,
+        )
+        .join("") || '<div class="card-x text-muted small">No tickets in this filter.</div>';
+
+    const active = byId(selectedQueueId) || D.conversations[0];
+    if (!active) return;
+
+    $("#overview-route").innerHTML = `
+      <div class="route-pill d-flex justify-content-between align-items-center mb-2">
+        <div><small class="text-muted d-block">Active Case</small><strong>#${active.id} · ${esc(active.customer)}</strong></div>
+        ${badge(active.status)}
+      </div>
+      <svg class="route-svg" viewBox="0 0 280 80" aria-hidden="true">
+        <path d="M18,60 C70,60 85,20 140,24 C195,28 210,58 260,22" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 4"/>
+        <circle cx="18" cy="60" r="6" fill="#17181a"/><circle cx="140" cy="24" r="6" fill="#e11d48"/><circle cx="260" cy="22" r="6" fill="#10B981"/>
+      </svg>`;
+
+    $("#overview-specs").innerHTML = `
+      <div class="row g-2">
+        <div class="col-6"><small class="text-muted d-block">Channel</small><strong>${esc(active.channel)}</strong></div>
+        <div class="col-6 text-end"><small class="text-muted d-block">Category</small><strong>${esc(active.category)}</strong></div>
+        <div class="col-6"><small class="text-muted d-block">Assigned To</small><strong>${esc(active.assigned)}</strong></div>
+        <div class="col-6 text-end"><small class="text-muted d-block">Updated</small><strong>${esc(active.time)}</strong></div>
+      </div>`;
+
+    $("#overview-timeline").innerHTML = `
+      <h2 class="mb-2">Case Status</h2>
+      <ul class="case-timeline">
+        <li><div><strong>Customer Inquiry Received</strong><small class="text-muted d-block">${esc(active.channel)} · ${esc(active.customer)}</small></div><span class="text-muted">${esc(active.time)}</span></li>
+        <li><div><strong>AI Triage &amp; Policy Grounding</strong><small class="text-muted d-block">Supervisor MCP verified</small></div><span class="text-muted">Auto</span></li>
+        <li class="${active.status === "Resolved" ? "" : "todo"}"><div><strong>${active.status === "Resolved" ? "Case Resolved" : "Awaiting Final Closure"}</strong><small class="text-muted d-block">${esc(active.assigned)}</small></div><span class="text-muted">${esc(active.status)}</span></li>
+      </ul>`;
+
+    const total = D.conversations.length || 1;
+    const aiPct = Math.round((D.conversations.filter((x) => x.assigned === "AI Agent").length / total) * 100);
+    const escPct = Math.round((D.conversations.filter((x) => x.status === "Escalated").length / total) * 100);
+    const teamPct = Math.max(0, 100 - aiPct - escPct);
+    $("#handler-seg-bar").innerHTML = `
+      <div style="width:${aiPct}%;background:#17181a;color:#fff">${aiPct}%</div>
+      <div style="width:${teamPct}%;background:#ffe4e6;color:#9f1239">${teamPct}%</div>
+      <div style="width:${escPct}%;background:#e2e8f0;color:#334155">${escPct}%</div>`;
+    $("#handler-seg-legend").innerHTML = "<span>AI Handled</span><span>Human Team</span><span>Escalated</span>";
+  }
+
+  function renderMiniBars(period = "W") {
+    if (!$("#overview-mini-bars")) return;
+    const vals = MINI_SERIES[period];
+    const days = period === "6M" ? ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Now"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    $("#overview-mini-bars").innerHTML = vals
+      .map((v, i) => `<div class="mb-col"><div class="mb-fill" style="height:${v}%" title="${v}%"></div><small>${days[i]}</small></div>`)
+      .join("");
+  }
+
+  $("#overview-queue")?.addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    const card = e.target.closest("[data-qpick]");
+    if (card) {
+      selectedQueueId = Number(card.dataset.qpick);
+      renderBentoQueue();
+    }
+  });
+  $("#queue-filter")?.addEventListener("change", renderBentoQueue);
+  $("#vol-period")?.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-p]");
+    if (!b) return;
+    $$("#vol-period button").forEach((x) => x.classList.toggle("on", x === b));
+    renderMiniBars(b.dataset.p);
+  });
+  renderBentoQueue();
+  renderMiniBars("W");
 
   renderInbox();
   show(location.hash.slice(1) || "overview");

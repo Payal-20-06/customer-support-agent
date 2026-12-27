@@ -176,28 +176,115 @@
       <main class="content">
         <!-- Overview -->
         <section class="dash-section" id="sec-overview">
-          <div class="page-head">
-            <div>
-              <h1 id="greeting">Good morning, Sajibur</h1>
-              <p>Here's what's happening with your customer support today.</p>
+          <!-- Hero Summary + KPI Strip -->
+          <div class="hero-summary mb-3">
+            <div class="hero-title-wrap">
+              <h1 id="greeting">Support Operations Summary</h1>
+              <span class="date-pill" id="today-pill">Mon, 28 Dec 2026</span>
+              <div class="d-flex gap-2 mt-2 flex-wrap">
+                <select
+                  class="form-select range-select"
+                  id="range"
+                  aria-label="Date range"
+                >
+                  <option value="today">Today</option>
+                  <option value="7d" selected>Last 7 days</option>
+                  <option value="30d">Last 30 days</option>
+                  <option value="90d">Last 90 days</option>
+                </select>
+              </div>
             </div>
-            <div class="d-flex gap-2 flex-wrap">
-              <select
-                class="form-select range-select"
-                id="range"
-                aria-label="Date range"
-              >
-                <option value="today">Today</option>
-                <option value="7d" selected>Last 7 days</option>
-                <option value="30d">Last 30 days</option>
-                <option value="90d">Last 90 days</option>
+            <div class="row g-3 flex-grow-1" id="stats"></div>
+          </div>
+
+          <!-- Action Toolbar -->
+          <div class="ops-toolbar mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <span class="ops-badge"><i class="bi bi-headset"></i></span>
+              <div>
+                <div class="fw-semibold">Live Support &amp; Order Queue</div>
+                <small class="text-muted" id="queue-subdate">Real-time triage across channels</small>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <select class="form-select queue-pill-select" id="queue-filter" aria-label="Filter queue">
+                <option value="active">Open &amp; Escalated</option>
+                <option value="Escalated">Escalated Only</option>
+                <option value="Open">Open Only</option>
+                <option value="all">All Conversations</option>
               </select>
-              <button class="btn btn-accent" id="export">
+              <button class="btn btn-outline-dark rounded-pill px-3" id="export">
                 <i class="bi bi-download me-2"></i>Export Report
+              </button>
+              <button class="btn btn-coral rounded-pill px-3" data-section="inbox">
+                <i class="bi bi-plus-lg me-1"></i>Open Live Inbox
               </button>
             </div>
           </div>
-          <div class="row g-3 mb-3" id="stats"></div>
+
+          <!-- 3-Column Bento Workspace -->
+          <div class="row g-3 mb-3 align-items-stretch">
+            <!-- Left: Selectable Queue Cards -->
+            <div class="col-xl-4">
+              <div class="queue-stack" id="overview-queue"></div>
+            </div>
+
+            <!-- Center: Active Case Route + Specs + Status Timeline -->
+            <div class="col-xl-4 d-flex flex-column gap-3">
+              <div class="card-x route-visual" id="overview-route"></div>
+              <div class="card-x" id="overview-specs"></div>
+              <div class="card-x flex-grow-1" id="overview-timeline"></div>
+            </div>
+
+            <!-- Right: AI Engine Health + Handler Stats + Volume Per Day -->
+            <div class="col-xl-4 d-flex flex-column gap-3">
+              <div class="card-x ai-engine-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="engine-dot"></span>
+                    <strong>Supportly AI Engine</strong>
+                  </div>
+                  <span class="chip">CSAT <span id="csat-pill">94%</span></span>
+                </div>
+                <div class="row g-2 align-items-center mt-1">
+                  <div class="col-6">
+                    <div class="engine-metric"><small>Avg Latency</small><strong id="engine-rt">2.1s</strong></div>
+                    <div class="engine-metric"><small>RAG Grounding</small><strong>96.8%</strong></div>
+                    <div class="engine-metric mb-0"><small>Guardrails</small><strong>Active</strong></div>
+                  </div>
+                  <div class="col-6">
+                    <div class="engine-visual">
+                      <img src="/static/img/logo.png" alt="Supportly AI" />
+                      <span>Supervisor MCP</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-x flex-grow-1 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="mb-0">Handler Statistics</h2>
+                    <a href="#analytics" data-section="analytics" class="text-muted small text-decoration-none"><i class="bi bi-three-dots"></i></a>
+                  </div>
+                  <div class="seg-bar" id="handler-seg-bar"></div>
+                  <div class="seg-legend" id="handler-seg-legend"></div>
+                </div>
+
+                <div class="mt-3 pt-3 border-top">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="mb-0">Volume Per Day</h2>
+                    <div class="mini-seg" id="vol-period">
+                      <button type="button" class="on" data-p="W">W</button>
+                      <button type="button" data-p="M">M</button>
+                      <button type="button" data-p="6M">6M</button>
+                    </div>
+                  </div>
+                  <div class="mini-bars" id="overview-mini-bars"></div>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="focus">
             <article class="focus-main" id="focus"></article>
             <aside class="brief" id="brief"></aside>
