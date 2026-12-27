@@ -1,6 +1,16 @@
-# Supportly AI — Customer Support & Order Intelligence Agent
+<p align="center">
+  <img src="frontend/static/img/logo.png" alt="Supportly AI Logo" width="72" />
+</p>
+
+<h1 align="center">Supportly AI — Customer Support & Order Intelligence Agent</h1>
 
 AI-powered customer support platform built with **Django**, **Bootstrap 5**, **Vanilla JS**, **Chart.js**, **Neon PostgreSQL (pgvector)**, **Redis + Celery**, **Pinecone**, **MCP (Model Context Protocol)**, and **Ollama + Sentence-Transformers** (zero paid LLM APIs required).
+
+---
+
+## Dashboard Preview
+
+![Supportly AI Admin Dashboard](frontend/static/img/dashboard-preview.jpg)
 
 ---
 
