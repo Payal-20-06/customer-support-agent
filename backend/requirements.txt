@@ -4,6 +4,7 @@ djangorestframework
 django-cors-headers
 django-redis>=5.4,<6.0
 dj-database-url>=2.2,<3.0
+gunicorn
 celery[redis]>=5.4,<6.0
 redis>=5,<7
 
