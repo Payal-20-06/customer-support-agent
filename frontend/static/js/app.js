@@ -482,4 +482,47 @@ $('#btn-logout').addEventListener('click', async () => {
   $('#track-form').addEventListener('submit', (e) => { e.preventDefault(); const v = $('#track-input').value.trim(); v && track(v); });
 
   show(location.hash.slice(1) || 'home');
+  /* Light / Dark Theme Toggle (synced with Admin Dashboard via localStorage) */
+  function applySiteTheme(mode) {
+    const isDark = mode === 'dark';
+    document.body.classList.toggle('dark', isDark);
+    const icon = document.getElementById('site-theme-icon');
+    const label = document.getElementById('site-theme-label');
+    if (icon) icon.className = isDark ? 'bi bi-sun' : 'bi bi-moon-stars';
+    if (label) label.textContent = isDark ? 'Light' : 'Dark';
+  }
+  applySiteTheme(localStorage.getItem('supportly-theme') || 'light');
+  document.getElementById('site-theme-toggle')?.addEventListener('click', () => {
+    const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+    localStorage.setItem('supportly-theme', next);
+    applySiteTheme(next);
+  });
+
+  /* Cursor-moving ambient glow + Click ripple effect */
+  const glow = document.createElement('div');
+  glow.className = 'cursor-glow';
+  document.body.appendChild(glow);
+  let gx = -999, gy = -999, tx = -999, ty = -999;
+  document.addEventListener('pointermove', (e) => {
+    tx = e.clientX;
+    ty = e.clientY;
+    glow.style.opacity = '1';
+  });
+  document.addEventListener('pointerleave', () => { glow.style.opacity = '0'; });
+  (function tickGlow() {
+    gx += (tx - gx) * 0.16;
+    gy += (ty - gy) * 0.16;
+    glow.style.left = `${gx}px`;
+    glow.style.top = `${gy}px`;
+    requestAnimationFrame(tickGlow);
+  })();
+
+  document.addEventListener('pointerdown', (e) => {
+    const ripple = document.createElement('span');
+    ripple.className = 'click-ripple';
+    ripple.style.left = `${e.clientX}px`;
+    ripple.style.top = `${e.clientY}px`;
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 560);
+  });
 })();

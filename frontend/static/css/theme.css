@@ -227,3 +227,198 @@ em.accent { color: var(--stone); font-style: normal; }
 @keyframes hue { 50% { background-position: 100% 50%; } }
 .site-footer { border-top: var(--hair); }
 .site-footer a { color: var(--stone); text-decoration: none; } .site-footer a:hover { color: var(--ink); }
+
+
+/* ===== Website Animations & Warm Obsidian Dark Theme ===== */
+@keyframes siteFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.view.active {
+  animation: siteFadeUp 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.photo, .tile, .surface, .chat-shell, .card {
+  transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+}
+.photo:hover, .tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(28, 25, 23, 0.12);
+}
+.photo img, .tile img {
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.photo:hover img, .tile:hover img {
+  transform: scale(1.04);
+}
+.btn, .nav-link {
+  transition: transform 0.14s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.msg {
+  animation: siteFadeUp 0.24s ease both;
+}
+
+/* Warm Obsidian Dark Theme (synced with Admin Dashboard) */
+body.dark {
+  background: #0F0E0D !important;
+  color: #F5F5F4 !important;
+}
+body.dark .navbar {
+  background: rgba(20, 18, 16, 0.92) !important;
+  border-bottom: 1px solid #292524 !important;
+}
+body.dark .navbar-brand,
+body.dark .nav-link,
+body.dark h1,
+body.dark h2,
+body.dark h3,
+body.dark h4,
+body.dark h5,
+body.dark strong,
+body.dark .text-dark {
+  color: #F5F5F4 !important;
+}
+body.dark .text-stone,
+body.dark .text-muted,
+body.dark small,
+body.dark p {
+  color: #A8A29E !important;
+}
+body.dark .surface,
+body.dark .chat-shell,
+body.dark .card,
+body.dark .auth-card,
+body.dark .dropdown-menu {
+  background: #1A1816 !important;
+  border-color: #292524 !important;
+  color: #F5F5F4 !important;
+}
+body.dark .form-control,
+body.dark .form-select,
+body.dark input,
+body.dark textarea {
+  background: #24211E !important;
+  border-color: #322D29 !important;
+  color: #F5F5F4 !important;
+}
+body.dark .form-control::placeholder {
+  color: #78716C !important;
+}
+body.dark .btn-ink {
+  background: #C2410C !important;
+  border-color: #C2410C !important;
+  color: #FFFFFF !important;
+}
+body.dark .btn-ink:hover {
+  background: #9A3412 !important;
+}
+body.dark .msg.assistant,
+body.dark .msg.bot {
+  background: #24211E !important;
+  color: #F5F5F4 !important;
+  border-color: #322D29 !important;
+}
+body.dark .msg.user {
+  background: #2C2420 !important;
+  color: #F5F5F4 !important;
+}
+body.dark #site-theme-toggle {
+  border-color: #44403C !important;
+  color: #F5F5F4 !important;
+}
+
+
+/* ===== Visible Theme Pill, Text Animations, Cursor Glow & Click Ripple ===== */
+.theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 34px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #D6D3D1;
+  background: #FFFFFF;
+  color: #1C1917;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.06);
+  transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.theme-pill:hover {
+  border-color: #1C1917;
+  transform: translateY(-1px);
+}
+.theme-pill:active {
+  transform: scale(0.95);
+}
+body.dark .theme-pill {
+  background: #24211E !important;
+  border-color: #44403C !important;
+  color: #F5F5F4 !important;
+}
+
+@keyframes textReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+.view.active h1 {
+  animation: textReveal 0.65s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+.view.active h2,
+.view.active .lead {
+  animation: textReveal 0.75s cubic-bezier(0.2, 0.75, 0.2, 1) 0.12s both;
+}
+.view.active p {
+  animation: textReveal 0.75s cubic-bezier(0.2, 0.75, 0.2, 1) 0.18s both;
+}
+
+/* Cursor-moving ambient glow */
+.cursor-glow {
+  position: fixed;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(194, 65, 12, 0.13) 0%, rgba(194, 65, 12, 0.04) 40%, transparent 70%);
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+body.dark .cursor-glow {
+  background: radial-gradient(circle, rgba(234, 88, 12, 0.2) 0%, rgba(234, 88, 12, 0.06) 40%, transparent 70%);
+}
+
+/* Tactile click ripple ring */
+@keyframes clickRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+.click-ripple {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #C2410C;
+  pointer-events: none;
+  z-index: 9999;
+  animation: clickRipple 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
