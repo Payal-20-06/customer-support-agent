@@ -9,13 +9,14 @@
   [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
   [![Django](https://img.shields.io/badge/Django-5.2-0C4B33?logo=django&logoColor=white)](https://www.djangoproject.com/)
   [![Groq](https://img.shields.io/badge/LLM-Groq%20API-F55036)](https://console.groq.com/)
-  [![Railway](https://img.shields.io/badge/Deploy-Railway-0B0D0E?logo=railway&logoColor=white)](https://railway.app/)
+  [![Render](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?logo=render&logoColor=black)](https://customer-support-agent-khb5.onrender.com/)
 
   <p>
+    <a href="https://customer-support-agent-khb5.onrender.com/"><b>🌐 Live Customer App</b></a> ·
+    <a href="https://customer-support-agent-khb5.onrender.com/dashboard/"><b>📊 Live Admin Dashboard</b></a> ·
     <a href="#-quick-start"><b>Run it locally</b></a> ·
-    <a href="#-try-the-demo"><b>Try the demo</b></a> ·
     <a href="#-architecture"><b>Explore the architecture</b></a> ·
-    <a href="#-deployment"><b>Deploy on Railway</b></a>
+    <a href="#-deployment"><b>Deploy on Render</b></a>
   </p>
 </div>
 
@@ -23,7 +24,7 @@
 
 ## ✨ What is Supportly AI?
 
-Supportly AI is a full-stack, order-aware customer support agent powered by the **Groq API** (`openai/gpt-oss-20b` with Pydantic-validated structured output) and ready for **Railway** deployment. It combines a streaming chat experience with live order data, store-policy RAG, tenant isolation, MCP tool boundaries, Light/Dark themes, and one-click human escalation.
+Supportly AI is a full-stack, order-aware customer support agent powered by the **Groq API** (`openai/gpt-oss-20b` with Pydantic-validated structured output) and deployed live on **Render** ([customer-support-agent-khb5.onrender.com](https://customer-support-agent-khb5.onrender.com/)). It combines a streaming chat experience with live order data, store-policy RAG, tenant isolation, MCP tool boundaries, Light/Dark themes, and one-click human escalation.
 
 > **One assistant. Three sources of truth:** the customer conversation, verified order records, and approved store-policy documents.
 
@@ -47,7 +48,7 @@ Supportly AI is a full-stack, order-aware customer support agent powered by the 
     <td align="center" width="25%">
       <a href="#-deployment"><b>🌐 Deploy</b></a>
       <br />
-      <sub>Railway + Groq checklist</sub>
+      <sub>Render + Groq checklist</sub>
     </td>
   </tr>
 </table>
@@ -426,8 +427,8 @@ The CI workflow runs the same pytest suite on Python 3.13 with SQLite and option
   | Variable | Purpose |
   |---|---|
   | `DJANGO_SECRET_KEY` | Django signing and session secret |
-  | `DJANGO_ALLOWED_HOSTS` | Comma-separated host allowlist (e.g., `<app>.up.railway.app`) |
-  | `CSRF_TRUSTED_ORIGINS` | Trusted HTTPS origins (e.g., `https://<app>.up.railway.app`) |
+  | `DJANGO_ALLOWED_HOSTS` | Comma-separated host allowlist (e.g., `customer-support-agent-khb5.onrender.com`) |
+  | `CSRF_TRUSTED_ORIGINS` | Trusted HTTPS origins (e.g., `https://customer-support-agent-khb5.onrender.com`) |
   | `DATABASE_URL` | Neon / PostgreSQL connection string |
   | `REDIS_URL` | Shared cache and rate-limit backend |
   | `CELERY_BROKER_URL` | Celery task broker |
@@ -449,29 +450,28 @@ Copy [`backend/.env.example`](backend/.env.example) before configuring a local o
 
 ## 🌐 Deployment
 
+**Live deployment:** [https://customer-support-agent-khb5.onrender.com/](https://customer-support-agent-khb5.onrender.com/) · [Admin Dashboard](https://customer-support-agent-khb5.onrender.com/dashboard/) · [Health Check](https://customer-support-agent-khb5.onrender.com/healthz/)
+
 <details open>
-  <summary><b>Deploying on Railway (Groq + Neon + Pinecone)</b></summary>
+  <summary><b>Deploying on Render (Free Tier · Groq + Neon + Pinecone)</b></summary>
 
-  1. Create a new **Railway** project from this GitHub repository.
-  2. Set the **Root Directory** to `backend` — Railway automatically detects [`backend/Dockerfile`](backend/Dockerfile).
-  3. Attach **Railway Redis** (or **Upstash Redis**) and connect your **Neon PostgreSQL** database via `DATABASE_URL`.
-  4. Add the environment variables in Railway:
+  1. Create a new **Render Web Service** from this GitHub repository (select **Docker** runtime and **Free** instance).
+  2. In **Settings → Build & Deploy**, set:
+     - **Root Directory**: *(leave empty)*
+     - **Docker Build Context Directory**: `.`
+     - **Dockerfile Path**: `./backend/Dockerfile`
+     - **Docker Command**: *(leave empty — `backend/Dockerfile` automatically runs `migrate`, serves static files via WhiteNoise, and starts Gunicorn on `$PORT`)*
+  3. Add Environment Variables in Render:
      - `DJANGO_DEBUG=false`
-     - `DJANGO_SECRET_KEY=<random-secret>`
-     - `DJANGO_ALLOWED_HOSTS=<your-app>.up.railway.app`
-     - `CSRF_TRUSTED_ORIGINS=https://<your-app>.up.railway.app`
+     - `DJANGO_SECRET_KEY=<random-50-char-secret>`
+     - `DJANGO_ALLOWED_HOSTS=<your-service>.onrender.com`
+     - `CSRF_TRUSTED_ORIGINS=https://<your-service>.onrender.com`
+     - `SECURE_COOKIES=true`
      - `DATABASE_URL=<your-neon-postgres-url>`
-     - `REDIS_URL`, `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND`
      - `STRANDS_PROVIDER=groq`, `STRANDS_MODEL_ID=openai/gpt-oss-20b`, `GROQ_API_KEY=<your-groq-api-key>`
-     - `POLICY_EMBEDDING_PROVIDER=sentence-transformers`, `POLICY_EMBEDDING_MODEL=all-MiniLM-L6-v2`, `POLICY_EMBEDDING_DIMENSIONS=384`
-     - `PINECONE_MEMORY_ENABLED=true`, `PINECONE_API_KEY`, `PINECONE_INDEX`
-  5. Set the release command:
-
-     ```bash
-     python manage.py migrate --noinput && python manage.py collectstatic --noinput
-     ```
-
-  6. Verify `/healthz/`, `/`, and `/dashboard/`.
+     - `POLICY_EMBEDDING_PROVIDER=none` *(keeps RAM within Render's 512 MB free tier; lexical policy RAG works out of the box)*
+     - *(Optional)* `REDIS_URL`, `PINECONE_MEMORY_ENABLED=true`, `PINECONE_API_KEY`, `PINECONE_INDEX`
+  4. Verify `/healthz/`, `/`, and `/dashboard/`.
 </details>
 
 <details>
@@ -479,11 +479,11 @@ Copy [`backend/.env.example`](backend/.env.example) before configuring a local o
 
   | Component | Service |
   |---|---|
-  | **Web &amp; Celery Worker** | **Railway** (`backend/Dockerfile`) |
+  | **Web App &amp; Static Files** | **Render** (`backend/Dockerfile` + Gunicorn + WhiteNoise) |
   | **LLM Inference** | **Groq API** (`openai/gpt-oss-20b` with Pydantic structured output) |
   | **PostgreSQL + pgvector** | **Neon** (`DATABASE_URL`) |
-  | **Redis** | **Railway Redis** or **Upstash Redis** |
-  | **Vector Memory** | **Pinecone** (384-dim Starter index) |
+  | **Cache / Rate Limits** | Built-in `LocMemCache` (or optional Upstash / Redis Cloud) |
+  | **Vector Memory** | **Pinecone** (optional 384-dim Starter index) |
 </details>
 
 <details>
