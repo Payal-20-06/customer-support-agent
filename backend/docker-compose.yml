@@ -74,11 +74,11 @@ services:
       CHAT_RATE_LIMIT: ${CHAT_RATE_LIMIT:-10/minute}
       LOGIN_RATE_LIMIT: ${LOGIN_RATE_LIMIT:-5/minute}
       SIGNUP_RATE_LIMIT: ${SIGNUP_RATE_LIMIT:-5/hour}
-      STRANDS_PROVIDER: ${STRANDS_PROVIDER:-ollama}
-      STRANDS_MODEL_ID: ${STRANDS_MODEL_ID:-llama3.1}
-      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      STRANDS_PROVIDER: ${STRANDS_PROVIDER:-groq}
+      STRANDS_MODEL_ID: ${STRANDS_MODEL_ID:-openai/gpt-oss-20b}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
       NEMO_GUARDRAILS_ENABLED: ${NEMO_GUARDRAILS_ENABLED:-false}
-      NEMO_GUARDRAILS_MODEL: ${NEMO_GUARDRAILS_MODEL:-llama3.1}
+      NEMO_GUARDRAILS_MODEL: ${NEMO_GUARDRAILS_MODEL:-openai/gpt-oss-20b}
       POLICY_EMBEDDING_PROVIDER: ${POLICY_EMBEDDING_PROVIDER:-sentence-transformers}
       POLICY_EMBEDDING_MODEL: ${POLICY_EMBEDDING_MODEL:-all-MiniLM-L6-v2}
       POLICY_EMBEDDING_DIMENSIONS: ${POLICY_EMBEDDING_DIMENSIONS:-384}
@@ -141,20 +141,10 @@ services:
     networks:
       - internal
 
-  ollama:
-    image: ollama/ollama:latest
-    profiles: ["local-ollama"]
-    restart: unless-stopped
-    volumes:
-      - ollama_data:/root/.ollama
-    networks:
-      - internal
-
 volumes:
   postgres_data:
   redis_data:
   policy_media:
-  ollama_data:
 
 networks:
   internal:

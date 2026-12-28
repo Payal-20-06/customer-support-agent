@@ -13,7 +13,7 @@ pinecone
 
 strands-agents
 mcp
-ollama>=0.5,<1.0
+openai>=1.0
 python-dotenv
 
 pypdf

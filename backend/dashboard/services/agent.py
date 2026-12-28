@@ -195,22 +195,23 @@ def _run_strands(message, user, history, tool_calls):
     model_id = os.environ.get('STRANDS_MODEL_ID', '').strip()
     if not model_id:
         return None
-    provider = os.environ.get('STRANDS_PROVIDER', 'ollama').strip().lower()
-    if provider == 'ollama':
-        host = os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434').strip()
-        try:
-            httpx.get(f'{host.rstrip("/")}/api/tags', timeout=0.35)
-        except Exception:
+    provider = os.environ.get('STRANDS_PROVIDER', 'groq').strip().lower()
+    if provider == 'groq':
+        api_key = os.environ.get('GROQ_API_KEY', '').strip()
+        if not api_key:
             return None
-        from strands.models.ollama import OllamaModel
+        from strands.models.openai import OpenAIModel
 
-        model = OllamaModel(
-            host=host,
+        model = OpenAIModel(
+            client_args={
+                'api_key': api_key,
+                'base_url': os.environ.get('GROQ_BASE_URL', 'https://api.groq.com/openai/v1').strip(),
+            },
             model_id=model_id,
-            temperature=0.1,
+            params={'temperature': 0.1},
         )
     else:
-        raise ValueError('STRANDS_PROVIDER must be "ollama".')
+        raise ValueError('STRANDS_PROVIDER must be "groq".')
     evidence_sources = {}
     agent = Agent(
         model=model,
@@ -596,3 +597,43 @@ def run_multi_agent_graph(*, message, user, session_id=None, max_steps=4):
         'reason': '',
         'steps': steps,
     }
+
+
+def get_structured_groq_response(message: str, context: str = '') -> dict:
+    """Invoke the configured Groq model and validate structured JSON output with Pydantic."""
+    from openai import OpenAI
+    from pydantic import BaseModel, Field
+
+    class SupportResponse(BaseModel):
+        reply: str = Field(..., min_length=1)
+        intent: str = Field(default='general')
+        confidence: float = Field(default=0.85, ge=0.0, le=1.0)
+        requires_escalation: bool = False
+        citations: list[str] = Field(default_factory=list)
+
+    api_key = os.environ.get('GROQ_API_KEY', '').strip()
+    if not api_key:
+        raise ValueError('GROQ_API_KEY is not configured.')
+    model_id = os.environ.get('STRANDS_MODEL_ID', 'openai/gpt-oss-20b').strip() or 'openai/gpt-oss-20b'
+    base_url = os.environ.get('GROQ_BASE_URL', 'https://api.groq.com/openai/v1').strip()
+    client = OpenAI(api_key=api_key, base_url=base_url)
+
+    system_msg = (
+        f'{SYSTEM_PROMPT}\n\n'
+        'Return ONLY a valid JSON object with keys: '
+        '"reply" (string), "intent" (one of "policy", "order", "product", "escalation", "general"), '
+        '"confidence" (float 0.0-1.0), "requires_escalation" (boolean), and "citations" (list of strings).'
+    )
+    user_msg = f'Context:\n{context}\n\nCustomer message:\n{message}' if context else message
+    completion = client.chat.completions.create(
+        model=model_id,
+        temperature=0.1,
+        response_format={'type': 'json_object'},
+        messages=[
+            {'role': 'system', 'content': system_msg},
+            {'role': 'user', 'content': user_msg},
+        ],
+    )
+    raw = completion.choices[0].message.content or '{}'
+    validated = SupportResponse.model_validate_json(raw)
+    return validated.model_dump()
